@@ -8,7 +8,11 @@ import { payuResponseValid, payuVerify } from "@/lib/payu";
  * A failed payment cancels the order and puts its stock back (the customer's cart is still there to try again).
  */
 export async function settlePayu(fields: Record<string, string>): Promise<{ orderId: string; paid: boolean } | null> {
-  if (!payuResponseValid(fields)) return null;
+  // The hash is checked when present, but the decision always comes from PayU's verify API below (our server asks
+  // PayU directly with the salt), so a forged request can't mark anything paid. PayU's webhooks don't always carry
+  // every field the hash needs, which is why a hash mismatch is logged rather than trusted or fatal.
+  if (fields.hash && !payuResponseValid(fields)) console.warn(`[payu] hash mismatch for txnid ${fields.txnid}; confirming with verify API`);
+  if (!fields.txnid) return null;
   const order = await db.order.findUnique({ where: { payuTxnId: fields.txnid }, include: { items: true } });
   if (!order) return null;
   if (order.paymentStatus === "PAID") return { orderId: order.id, paid: true };
@@ -25,7 +29,7 @@ export async function settlePayu(fields: Record<string, string>): Promise<{ orde
   }
 
   // Not paid. Only close it when PayU says it failed (a "pending" bank payment may still go through).
-  const failed = v ? v.status === "failure" || v.status === "failed" || v.status === "cancel" : fields.status === "failure";
+  const failed = v ? v.status === "failure" || v.status === "failed" || v.status === "cancel" : false; // only PayU's own answer counts
   if (failed && order.paymentStatus === "PENDING") {
     await db.$transaction(async (tx) => {
       const n = await tx.order.updateMany({ where: { id: order.id, paymentStatus: "PENDING" }, data: { paymentStatus: "FAILED", status: "CANCELLED" } });

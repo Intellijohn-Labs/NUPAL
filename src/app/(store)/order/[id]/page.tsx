@@ -4,12 +4,19 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { inr } from "@/lib/format";
 import { ClearCart } from "@/components/store/ClearCart";
+import { settlePayu } from "@/lib/payu-orders";
 
 export const metadata: Metadata = { title: "Your order", robots: { index: false } };
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
-  const order = await db.order.findUnique({ where: { id: (await params).id }, include: { items: true } });
+  const id = (await params).id;
+  let order = await db.order.findUnique({ where: { id }, include: { items: true } });
   if (!order) notFound();
+  // Online payment still pending (e.g. UPI confirmed a few seconds after the customer returned): ask PayU again.
+  if (order.paymentMethod === "ONLINE" && order.paymentStatus === "PENDING" && order.payuTxnId) {
+    await settlePayu({ txnid: order.payuTxnId });
+    order = (await db.order.findUnique({ where: { id }, include: { items: true } }))!;
+  }
   const online = order.paymentMethod === "ONLINE";
   const paid = order.paymentStatus === "PAID";
   const failed = online && order.paymentStatus === "FAILED";
