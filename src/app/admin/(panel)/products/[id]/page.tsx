@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import { requireArea } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { productTypes } from "@/lib/catalog";
 import { Flash, PageHeader } from "@/components/admin/PageHeader";
 import { ProductForm } from "@/components/admin/ProductForm";
+import { ProductQr } from "@/components/admin/ProductQr";
 import { ConfirmButton } from "@/components/admin/ui";
 import { deleteProduct } from "../actions";
 
@@ -18,6 +20,11 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
     productTypes(),
   ]);
   if (!p) notFound();
+  // Product link for the QR: the site address the admin is using (falls back to NEXT_PUBLIC_SITE_URL)
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const base = host ? `${h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https")}://${host}` : (process.env.NEXT_PUBLIC_SITE_URL ?? "");
+  const productUrl = `${base.replace(/\/$/, "")}/product/${p.slug}`;
 
   return (
     <>
@@ -28,6 +35,7 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
         </form>
       </PageHeader>
       <Flash show={!!saved}>Saved. Changes are live on the website.</Flash>
+      <ProductQr url={productUrl} slug={p.slug} name={p.name} />
       <ProductForm
         concerns={concerns.map((c) => ({ id: c.id, name: c.name }))}
         types={types}
