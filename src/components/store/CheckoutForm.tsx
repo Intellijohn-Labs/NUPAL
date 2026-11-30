@@ -7,7 +7,7 @@ import { inr } from "@/lib/format";
 import { placeOrder, type PayuRedirect } from "@/app/(store)/checkout/actions";
 import { useCart } from "./CartProvider";
 
-type Props = { shippingFee: number; freeShippingAbove: number | null; codEnabled: boolean; codCharge: number; onlineEnabled: boolean; notice?: string };
+type Props = { shippingFee: number; freeShippingAbove: number | null; codEnabled: boolean; codCharge: number; onlineEnabled: boolean; notice?: string; customer?: { name: string; email: string } | null; signInAvailable?: boolean };
 
 /** Sends the browser to PayU’s payment page with the signed fields from the server. */
 function goToPayu(p: PayuRedirect) {
@@ -35,7 +35,7 @@ const FIELDS = [
   { name: "pincode", label: "Pincode", auto: "postal-code", mode: "numeric" as const },
 ];
 
-export function CheckoutForm({ shippingFee, freeShippingAbove, codEnabled, codCharge, onlineEnabled, notice }: Props) {
+export function CheckoutForm({ shippingFee, freeShippingAbove, codEnabled, codCharge, onlineEnabled, notice, customer, signInAvailable }: Props) {
   const { items, subtotal, clear, ready } = useCart();
   const router = useRouter();
   const [error, setError] = useState("");
@@ -84,7 +84,21 @@ export function CheckoutForm({ shippingFee, freeShippingAbove, codEnabled, codCh
 
   return (
     <div className="container-x py-10 sm:py-14">
-      <h1 className="mb-8 text-[clamp(30px,3.6vw,44px)]">Checkout</h1>
+      <h1 className="mb-3 text-[clamp(30px,3.6vw,44px)]">Checkout</h1>
+      <p className="mb-8 text-[15px] text-muted">
+        {customer ? (
+          <>Signed in as <span className="font-medium text-ink">{customer.email}</span>. This order will be saved to your account.</>
+        ) : signInAvailable ? (
+          <>
+            Checking out as a guest.{" "}
+            {/* plain link: a full-page redirect to Google, not an in-app page */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/api/auth/google?next=/checkout" className="font-medium text-forest underline">Sign in with Google</a> to keep this order in your account (optional).
+          </>
+        ) : (
+          "Checking out as a guest."
+        )}
+      </p>
       <form action={submit} className="grid items-start gap-8 lg:grid-cols-[1fr_380px]">
         <div className="flex flex-col gap-6">
           <fieldset className="grid gap-4 rounded-2xl border border-line p-5 sm:grid-cols-2">
@@ -98,7 +112,7 @@ export function CheckoutForm({ shippingFee, freeShippingAbove, codEnabled, codCh
                   type={f.type ?? "text"}
                   inputMode={f.mode}
                   autoComplete={f.auto}
-                  defaultValue={f.def}
+                  defaultValue={f.name === "customerName" && customer?.name ? customer.name : f.name === "email" && customer?.email ? customer.email : f.def}
                   required={f.name !== "email" || pay === "online"}
                   className="field"
                 />

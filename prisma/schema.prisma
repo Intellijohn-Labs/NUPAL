@@ -139,10 +139,24 @@ model Order {
   payuTxnId     String?       @unique // our transaction id sent to PayU (online orders)
   paymentRef    String? // PayU payment id (mihpayid) once paid
   paymentMode   String? // e.g. UPI, CC, NB, as reported by PayU
+  customerId    String? // set when the customer was signed in, or linked later by email
+  customer      Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
   notes         String?
   items         OrderItem[]
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
+}
+
+/// Shoppers who signed in with Google (optional; guests can still buy). Used for "My orders".
+model Customer {
+  id        String   @id @default(cuid())
+  googleId  String   @unique
+  email     String   @unique
+  name      String   @default("")
+  picture   String?
+  orders    Order[]
+  createdAt DateTime @default(now())
+  lastLogin DateTime @default(now())
 }
 
 model OrderItem {

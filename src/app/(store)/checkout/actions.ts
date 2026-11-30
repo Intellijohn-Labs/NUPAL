@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { randomBytes } from "node:crypto";
 import { getSettings, shippingFor } from "@/lib/settings";
 import { payuEnabled, payuForm } from "@/lib/payu";
+import { currentCustomer } from "@/lib/customer";
 
 const schema = z.object({
   customerName: z.string().trim().min(2, "Enter your full name."),
@@ -54,6 +55,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
   const codCharge = online ? 0 : settings.codCharge;
   const payuTxnId = online ? `NP${Date.now().toString(36)}${randomBytes(4).toString("hex")}`.toUpperCase() : null;
 
+  const customer = await currentCustomer(); // signed-in shoppers get the order in "My orders"
   const order = await db.$transaction(async (tx) => {
     for (const l of lines) {
       const updated = await tx.variant.updateMany({ where: { id: l.v.id, stock: { gte: l.qty } }, data: { stock: { decrement: l.qty } } });
@@ -73,6 +75,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
         shipping,
         codCharge,
         total: subtotal + shipping + codCharge,
+        customerId: customer?.id ?? null,
         paymentMethod: online ? "ONLINE" : "COD",
         payuTxnId,
         items: {
