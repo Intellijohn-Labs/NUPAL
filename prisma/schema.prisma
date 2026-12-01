@@ -127,6 +127,7 @@ model Order {
   email         String?
   address       String
   city          String
+  district      String? // from the pincode (India Post) or typed by the customer
   state         String
   pincode       String
   subtotal      Int

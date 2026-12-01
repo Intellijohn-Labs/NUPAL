@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { INDIAN_STATES } from "@/lib/india";
 import { inr } from "@/lib/format";
 import { placeOrder, type PayuRedirect } from "@/app/(store)/checkout/actions";
 import { useCart } from "./CartProvider";
@@ -25,15 +26,20 @@ function goToPayu(p: PayuRedirect) {
   f.submit();
 }
 
-const FIELDS = [
-  { name: "customerName", label: "Full name", auto: "name", full: true },
-  { name: "phone", label: "Mobile number (WhatsApp)", auto: "tel-national", mode: "numeric" as const },
-  { name: "email", label: "Email (optional)", auto: "email", type: "email" },
-  { name: "address", label: "House name, street and area", auto: "street-address", full: true },
-  { name: "city", label: "City", auto: "address-level2" },
-  { name: "state", label: "State", auto: "address-level1", def: "Kerala" },
-  { name: "pincode", label: "Pincode", auto: "postal-code", mode: "numeric" as const },
-];
+/** India flag, drawn inline (emoji flags show as letters on Windows). */
+function IndiaFlag() {
+  return (
+    <svg width="22" height="15" viewBox="0 0 30 20" aria-hidden="true" className="shrink-0 rounded-[2px] ring-1 ring-black/10">
+      <rect width="30" height="20" fill="#fff" />
+      <rect width="30" height="6.67" fill="#FF9933" />
+      <rect y="13.33" width="30" height="6.67" fill="#138808" />
+      <circle cx="15" cy="10" r="2.6" fill="none" stroke="#000080" strokeWidth=".6" />
+      <circle cx="15" cy="10" r=".5" fill="#000080" />
+    </svg>
+  );
+}
+
+type PinInfo = { district: string; state: string; places: string[] };
 
 export function CheckoutForm({ shippingFee, freeShippingAbove, codEnabled, codCharge, onlineEnabled, notice, customer, signInAvailable }: Props) {
   const { items, subtotal, clear, ready } = useCart();
@@ -46,6 +52,33 @@ export function CheckoutForm({ shippingFee, freeShippingAbove, codEnabled, codCh
   const cod = pay === "cod" ? codCharge : 0;
   const total = subtotal + shipping + cod;
   const canOrder = pay === "online" ? onlineEnabled : codEnabled;
+  const [district, setDistrict] = useState("");
+  const [state, setState] = useState("Kerala");
+  const [pinInfo, setPinInfo] = useState<PinInfo | null>(null);
+  const [pinMsg, setPinMsg] = useState("");
+  const lastPin = useRef("");
+
+  /** Fills district and state from India Post once a 6-digit pincode is typed. */
+  async function lookupPin(pin: string) {
+    if (!/^[1-9]\d{5}$/.test(pin) || pin === lastPin.current) return;
+    lastPin.current = pin;
+    setPinMsg("Finding your area…");
+    try {
+      const j = (await (await fetch(`/api/pincode/${pin}`)).json()) as { ok: boolean } & Partial<PinInfo>;
+      if (lastPin.current !== pin) return;
+      if (j.ok && j.district && j.state) {
+        setPinInfo({ district: j.district, state: j.state, places: j.places ?? [] });
+        setDistrict(j.district);
+        setState(j.state);
+        setPinMsg(`${j.district}, ${j.state}`);
+      } else {
+        setPinInfo(null);
+        setPinMsg("We couldn’t find this pincode. Please check it, or fill in the district and state.");
+      }
+    } catch {
+      setPinMsg("");
+    }
+  }
 
   if (ready && !items.length)
     return (
@@ -65,6 +98,7 @@ export function CheckoutForm({ shippingFee, freeShippingAbove, codEnabled, codCh
         email: get("email"),
         address: get("address"),
         city: get("city"),
+        district: get("district"),
         state: get("state"),
         pincode: get("pincode"),
         notes: get("notes"),
@@ -103,21 +137,78 @@ export function CheckoutForm({ shippingFee, freeShippingAbove, codEnabled, codCh
         <div className="flex flex-col gap-6">
           <fieldset className="grid gap-4 rounded-2xl border border-line p-5 sm:grid-cols-2">
             <legend className="px-1 font-display text-xl">Delivery details</legend>
-            {FIELDS.map((f) => (
-              <div key={f.name} className={`flex flex-col gap-1.5 ${f.full ? "sm:col-span-2" : ""}`}>
-                <label htmlFor={f.name} className="label">{f.label}</label>
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
+              <label htmlFor="customerName" className="label">Full name</label>
+              <input id="customerName" name="customerName" autoComplete="name" defaultValue={customer?.name || undefined} required className="field" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="phone" className="label">Mobile number (WhatsApp)</label>
+              <div className="field flex items-center gap-2 px-0 focus-within:border-sage">
+                <span className="flex h-full items-center gap-1.5 border-r border-line pl-3 pr-2.5 text-[15px] text-ink" aria-label="India, plus 91">
+                  <IndiaFlag />+91
+                </span>
                 <input
-                  id={f.name}
-                  name={f.name}
-                  type={f.type ?? "text"}
-                  inputMode={f.mode}
-                  autoComplete={f.auto}
-                  defaultValue={f.name === "customerName" && customer?.name ? customer.name : f.name === "email" && customer?.email ? customer.email : f.def}
-                  required={f.name !== "email" || pay === "online"}
-                  className="field"
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  maxLength={16}
+                  required
+                  placeholder="98765 43210"
+                  className="h-full min-w-0 flex-1 bg-transparent pr-3 outline-none"
                 />
               </div>
-            ))}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="email" className="label">Email</label>
+              <input id="email" name="email" type="email" autoComplete="email" defaultValue={customer?.email || undefined} required={pay === "online"} className="field" />
+              <p className="text-[13px] text-muted">{pay === "online" ? "Needed for online payment: PayU sends your receipt here." : "For order updates. You can leave it empty for cash on delivery."}</p>
+            </div>
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
+              <label htmlFor="address" className="label">House name, street and area</label>
+              <input id="address" name="address" autoComplete="street-address" required className="field" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="pincode" className="label">Pincode</label>
+              <input
+                id="pincode"
+                name="pincode"
+                inputMode="numeric"
+                autoComplete="postal-code"
+                maxLength={6}
+                pattern="[0-9]{6}"
+                title="6-digit pincode"
+                required
+                className="field"
+                onChange={(e) => {
+                  const v = e.target.value.replace(/\D/g, "");
+                  if (v.length === 6) lookupPin(v);
+                  else if (pinMsg) setPinMsg("");
+                }}
+              />
+              {pinMsg && <p aria-live="polite" className="text-[13px] text-muted">{pinMsg}</p>}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="city" className="label">City / town</label>
+              <input id="city" name="city" autoComplete="address-level2" list={pinInfo?.places.length ? "city-options" : undefined} required className="field" />
+              {pinInfo?.places.length ? (
+                <datalist id="city-options">
+                  {pinInfo.places.map((p) => <option key={p} value={p} />)}
+                </datalist>
+              ) : null}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="district" className="label">District</label>
+              <input id="district" name="district" value={district} onChange={(e) => setDistrict(e.target.value)} required className="field" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="state" className="label">State</label>
+              <select id="state" name="state" autoComplete="address-level1" value={state} onChange={(e) => setState(e.target.value)} required className="field">
+                {!(INDIAN_STATES as readonly string[]).includes(state) && <option value={state}>{state}</option>}
+                {INDIAN_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
             <div className="flex flex-col gap-1.5 sm:col-span-2">
               <label htmlFor="notes" className="label">Note for delivery (optional)</label>
               <textarea id="notes" name="notes" rows={2} className="field h-auto py-3" />

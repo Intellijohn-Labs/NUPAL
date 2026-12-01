@@ -129,7 +129,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             <h2 className="mb-2 font-sans text-lg font-semibold">Customer</h2>
             <p className="font-semibold">{o.customerName}</p>
             <p><a className="text-[#2e6b47]" href={`https://wa.me/91${o.phone}`} target="_blank" rel="noopener noreferrer">+91 {o.phone}</a>{o.email ? ` · ${o.email}` : ""}</p>
-            <p className="mt-2">{o.address}<br />{o.city}, {o.state} – {o.pincode}</p>
+            <p className="mt-2">{o.address}<br />{o.city}{o.district && o.district !== o.city ? `, ${o.district}` : ""}, {o.state} – {o.pincode}</p>
             {o.notes && <p className="mt-2 rounded-lg bg-[#f3f6f4] p-2">Note: {o.notes}</p>}
           </section>
         </div>

@@ -82,7 +82,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <span>Total ({online ? (refunded ? "refunded" : paid ? "paid online" : failed ? "not paid" : "online payment") : "cash on delivery"})</span>
           <span>{inr(order.total)}</span>
         </div>
-        <p className="mt-3 text-sm text-muted">Delivering to {order.address}, {order.city}, {order.state} – {order.pincode}</p>
+        <p className="mt-3 text-sm text-muted">Delivering to {order.address}, {order.city}{order.district && order.district !== order.city ? `, ${order.district}` : ""}, {order.state} – {order.pincode}</p>
       </div>
       {customerCanCancel(order) && (
         <CancelOrder number={order.number} refundNote={online && paid ? `${inr(order.total)} will be refunded to your original payment method through PayU.` : undefined} />
