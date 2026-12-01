@@ -56,6 +56,8 @@ export function CheckoutForm({ shippingFee, freeShippingAbove, codEnabled, codCh
   const [state, setState] = useState("Kerala");
   const [pinInfo, setPinInfo] = useState<PinInfo | null>(null);
   const [pinMsg, setPinMsg] = useState("");
+  const [city, setCity] = useState("");
+  const [typeCity, setTypeCity] = useState(false); // "Other" chosen, or no list for this pincode
   const lastPin = useRef("");
 
   /** Fills district and state from India Post once a 6-digit pincode is typed. */
@@ -67,12 +69,17 @@ export function CheckoutForm({ shippingFee, freeShippingAbove, codEnabled, codCh
       const j = (await (await fetch(`/api/pincode/${pin}`)).json()) as { ok: boolean } & Partial<PinInfo>;
       if (lastPin.current !== pin) return;
       if (j.ok && j.district && j.state) {
-        setPinInfo({ district: j.district, state: j.state, places: j.places ?? [] });
+        const places = j.places ?? [];
+        setPinInfo({ district: j.district, state: j.state, places });
+        // pick the area for them when the pincode has just one, otherwise let them choose
+        setCity(places.length === 1 ? places[0] : places.includes(city) ? city : "");
+        setTypeCity(places.length === 0);
         setDistrict(j.district);
         setState(j.state);
         setPinMsg(`${j.district}, ${j.state}`);
       } else {
         setPinInfo(null);
+        setTypeCity(true);
         setPinMsg("We couldn’t find this pincode. Please check it, or fill in the district and state.");
       }
     } catch {
@@ -191,11 +198,31 @@ export function CheckoutForm({ shippingFee, freeShippingAbove, codEnabled, codCh
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="city" className="label">City / town</label>
-              <input id="city" name="city" autoComplete="address-level2" list={pinInfo?.places.length ? "city-options" : undefined} required className="field" />
-              {pinInfo?.places.length ? (
-                <datalist id="city-options">
-                  {pinInfo.places.map((p) => <option key={p} value={p} />)}
-                </datalist>
+              {pinInfo?.places.length && !typeCity ? (
+                <select
+                  id="city"
+                  name="city"
+                  value={city}
+                  onChange={(e) => {
+                    if (e.target.value === "__other") {
+                      setTypeCity(true);
+                      setCity("");
+                    } else setCity(e.target.value);
+                  }}
+                  required
+                  className="field"
+                >
+                  <option value="" disabled>Choose your area</option>
+                  {pinInfo.places.map((p) => <option key={p} value={p}>{p}</option>)}
+                  <option value="__other">Other (type it)</option>
+                </select>
+              ) : (
+                <input id="city" name="city" autoComplete="address-level2" value={city} onChange={(e) => setCity(e.target.value)} required className="field" />
+              )}
+              {typeCity && pinInfo?.places.length ? (
+                <button type="button" onClick={() => { setTypeCity(false); setCity(pinInfo.places.length === 1 ? pinInfo.places[0] : ""); }} className="self-start text-[13px] text-forest underline">
+                  Choose from the list
+                </button>
               ) : null}
             </div>
             <div className="flex flex-col gap-1.5">
