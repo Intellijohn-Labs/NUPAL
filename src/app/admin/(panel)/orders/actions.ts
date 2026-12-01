@@ -8,6 +8,7 @@ import { notify } from "@/lib/notify";
 import { redirect } from "next/navigation";
 import { refreshTracking, shipOrder } from "@/lib/shiprocket";
 import { cancelOrder, refundOrder } from "@/lib/cancel-order";
+import { sendOrderEmail } from "@/lib/order-emails";
 
 export async function setOrderStatus(id: string, status: OrderStatus) {
   await requireArea("orders");
@@ -30,6 +31,7 @@ export async function setOrderStatus(id: string, status: OrderStatus) {
     });
   });
   await notify({ kind: "order.status", number: order.number, phone: order.phone, email: order.email, text: `Order status: ${status}` });
+  if ((status === "SHIPPED" || status === "DELIVERED") && order.status !== status) await sendOrderEmail(id, status === "SHIPPED" ? "shipped" : "delivered");
   revalidatePath(`/admin/orders/${id}`);
   revalidatePath("/admin/orders");
 }

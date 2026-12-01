@@ -1,6 +1,8 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { payuResponseValid, payuVerify } from "@/lib/payu";
+import { after } from "next/server";
+import { sendOrderEmail } from "@/lib/order-emails";
 
 /**
  * Applies a PayU payment result to its order. Used by the return page and the webhook, so it is safe to run twice.
@@ -21,10 +23,11 @@ export async function settlePayu(fields: Record<string, string>): Promise<{ orde
   const success = v?.status === "success" && Math.round(v.amount) === order.total;
 
   if (success) {
-    await db.order.updateMany({
+    const n = await db.order.updateMany({
       where: { id: order.id, paymentStatus: { not: "PAID" } },
       data: { paymentStatus: "PAID", status: order.status === "CANCELLED" ? "NEW" : order.status, paymentRef: v?.mihpayid ?? fields.mihpayid ?? null, paymentMode: v?.mode ?? fields.mode ?? null },
     });
+    if (n.count > 0) after(() => sendOrderEmail(order.id, "placed")); // only the first time it's confirmed
     return { orderId: order.id, paid: true };
   }
 

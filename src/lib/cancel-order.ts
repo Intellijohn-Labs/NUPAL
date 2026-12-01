@@ -2,6 +2,7 @@ import "server-only";
 import type { Order } from "@prisma/client";
 import { db } from "./db";
 import { notify } from "./notify";
+import { sendOrderEmail } from "./order-emails";
 import { payuRefund } from "./payu";
 import { cancelShiprocketOrder, shiprocketEnabled } from "./shiprocket";
 
@@ -62,6 +63,7 @@ export async function cancelOrder(orderId: string, by: "customer" | "admin"): Pr
     email: order.email,
     text: `Order cancelled by ${by}${refunded ? `; refund of ₹${order.total} started` : ""}`,
   });
+  await sendOrderEmail(order.id, "cancelled");
   return { ok: true, refunded, refundError };
 }
 

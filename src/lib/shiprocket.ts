@@ -2,6 +2,7 @@ import "server-only";
 import type { Order, OrderItem, OrderStatus } from "@prisma/client";
 import { db } from "./db";
 import { notify } from "./notify";
+import { sendOrderEmail } from "./order-emails";
 
 /**
  * Shiprocket API (https://apidocs.shiprocket.in). Uses the API user from Shiprocket → Settings → API Users:
@@ -160,7 +161,10 @@ export async function saveTracking(order: Pick<Order, "id" | "status" | "payment
       ...(move && next === "DELIVERED" && order.paymentMethod === "COD" ? { paymentStatus: "PAID" as const } : {}),
     },
   });
-  if (move) await notify({ kind: "order.status", number: saved.number, phone: saved.phone, email: saved.email, text: `Order status: ${next}` });
+  if (move) {
+    await notify({ kind: "order.status", number: saved.number, phone: saved.phone, email: saved.email, text: `Order status: ${next}` });
+    if (next === "SHIPPED" || next === "DELIVERED") await sendOrderEmail(saved.id, next === "SHIPPED" ? "shipped" : "delivered");
+  }
   return saved;
 }
 

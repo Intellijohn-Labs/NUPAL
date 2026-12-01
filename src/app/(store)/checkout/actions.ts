@@ -7,6 +7,8 @@ import { randomBytes } from "node:crypto";
 import { getSettings, shippingFor } from "@/lib/settings";
 import { payuEnabled, payuForm } from "@/lib/payu";
 import { currentCustomer } from "@/lib/customer";
+import { after } from "next/server";
+import { sendOrderEmail } from "@/lib/order-emails";
 
 const schema = z.object({
   customerName: z.string().trim().min(2, "Enter your full name."),
@@ -88,7 +90,10 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
   }).catch((e) => (e instanceof Error && e.message === "STOCK" ? null : Promise.reject(e)));
 
   if (!order) return { ok: false, error: "Some items just went out of stock. Please check your cart." };
-  if (!online) return { ok: true, orderId: order.id };
+  if (!online) {
+    after(() => sendOrderEmail(order.id, "placed")); // sent after the response, so checkout isn't slowed
+    return { ok: true, orderId: order.id };
+  }
 
   // Online: send the customer to PayU. PayU posts the result back to /api/payu/return on this same site.
   const h = await headers();
