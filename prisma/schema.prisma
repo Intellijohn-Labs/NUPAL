@@ -142,6 +142,15 @@ model Order {
   customerId    String? // set when the customer was signed in, or linked later by email
   customer      Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
   notes         String?
+  // Shiprocket (set when the admin ships the order)
+  srOrderId     String? // Shiprocket order id
+  srShipmentId  String? // Shiprocket shipment id
+  awb           String?       @unique // courier tracking number
+  courierName   String?
+  labelUrl      String?
+  trackStatus   String? // latest courier status text, e.g. "IN TRANSIT"
+  trackEvents   Json? // latest scans from the courier: [{ date, activity, location }]
+  trackedAt     DateTime?
   items         OrderItem[]
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
@@ -331,6 +340,8 @@ model Setting {
   homeCollections   Json     @default("[]") // two homepage collection cards: [{ title, text, href }]
   footerLegal       String   @default("") // licence numbers and medical disclaimer under the footer
   whyPoints         Json     @default("[]") // “Why NUPAL” strip on the homepage: [{ title, text }]
+  srToken           String? // cached Shiprocket API token (valid ~10 days)
+  srTokenAt         DateTime?
   updatedAt         DateTime @updatedAt
 }
 

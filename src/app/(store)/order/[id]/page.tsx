@@ -72,7 +72,12 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         </div>
         <p className="mt-3 text-sm text-muted">Delivering to {order.address}, {order.city}, {order.state} – {order.pincode}</p>
       </div>
-      {!failed && <Link href="/shop" className="btn-primary">Continue shopping</Link>}
+      {!failed && (
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link href="/shop" className="btn-primary">Continue shopping</Link>
+          <Link href="/track" className="btn-outline">Track this order</Link>
+        </div>
+      )}
       {waiting && <meta httpEquiv="refresh" content="8" />}
     </div>
   );

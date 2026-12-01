@@ -5,16 +5,29 @@ import { requireArea } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { inr } from "@/lib/format";
 import { PageHeader, Pill } from "@/components/admin/PageHeader";
-import { setOrderPayment, setOrderStatus } from "../actions";
+import { refreshOrderTracking, setOrderPayment, setOrderStatus, shipWithShiprocket } from "../actions";
+import { pickupLocations, shiprocketEnabled, trackingUrl, type PickupLocation, type TrackEvent } from "@/lib/shiprocket";
 import { ORDER_STATUS_TONE as STATUS_TONE } from "@/components/admin/orderStatus";
 
 const FLOW: OrderStatus[] = ["NEW", "CONFIRMED", "SHIPPED", "DELIVERED"];
 
-export default async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
+export default async function OrderDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   await requireArea("orders");
   const o = await db.order.findUnique({ where: { id: (await params).id }, include: { items: true } });
   if (!o) notFound();
+  const sp = await searchParams;
   const nextStatus = FLOW[FLOW.indexOf(o.status) + 1];
+  const sr = shiprocketEnabled();
+  let pickups: PickupLocation[] = [];
+  let pickupErr = "";
+  if (sr && !o.awb && o.status !== "CANCELLED") {
+    try {
+      pickups = await pickupLocations();
+    } catch (e) {
+      pickupErr = (e as Error).message;
+    }
+  }
+  const events = (Array.isArray(o.trackEvents) ? o.trackEvents : []) as TrackEvent[];
 
   return (
     <>
@@ -52,6 +65,53 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
             </div>
             <p className="text-sm">Payment: {o.paymentMethod} · <span className="font-semibold">{o.paymentStatus.toLowerCase()}</span></p>
             {o.paymentStatus !== "PAID" && <form action={setOrderPayment.bind(null, o.id, "PAID")}><button className="a-btn-ghost">Mark as paid</button></form>}
+          </section>
+          <section className="a-card flex flex-col gap-3 text-sm">
+            <div className="flex items-center justify-between"><h2 className="font-sans text-lg font-semibold">Shipping</h2>{o.trackStatus && <Pill tone="blue">{o.trackStatus}</Pill>}</div>
+            {sp.ship === "ok" && <p className="rounded-lg bg-[#e6f3ea] px-3 py-2 text-[#1f5c36]">Shipped with Shiprocket. AWB {o.awb}.</p>}
+            {sp.shipnote && <p className="rounded-lg bg-[#fdf3dc] px-3 py-2 text-[#7a5a12]">{sp.shipnote} — finish this step in Shiprocket.</p>}
+            {sp.shiperr && <p role="alert" className="rounded-lg bg-[#fbe6e0] px-3 py-2 text-[#a3361f]">Shiprocket: {sp.shiperr}</p>}
+            {o.awb ? (
+              <>
+                <p>Courier: <span className="font-semibold">{o.courierName ?? "—"}</span><br />AWB: <a className="font-semibold text-[#2e6b47]" href={trackingUrl(o.awb)} target="_blank" rel="noopener noreferrer">{o.awb}</a></p>
+                <div className="flex flex-wrap gap-2">
+                  {o.labelUrl && <a className="a-btn" href={o.labelUrl} target="_blank" rel="noopener noreferrer">Print label</a>}
+                  <form action={refreshOrderTracking.bind(null, o.id)}><button className="a-btn-ghost">Refresh tracking</button></form>
+                </div>
+                {o.trackedAt && <p className="text-[13px] text-[#56685d]">Updated {o.trackedAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</p>}
+                {events.length > 0 && (
+                  <ol className="flex flex-col gap-2 border-t border-[#e8eeea] pt-3">
+                    {events.slice(0, 8).map((e, i) => (
+                      <li key={i}><span className="font-semibold">{e.activity}</span><span className="block text-[13px] text-[#56685d]">{e.location} · {e.date}</span></li>
+                    ))}
+                  </ol>
+                )}
+              </>
+            ) : o.status === "CANCELLED" ? (
+              <p className="text-[#56685d]">Cancelled orders can’t be shipped.</p>
+            ) : !sr ? (
+              <p className="text-[#56685d]">Shiprocket isn’t connected. Add SHIPROCKET_EMAIL and SHIPROCKET_PASSWORD in Vercel.</p>
+            ) : o.paymentMethod === "ONLINE" && o.paymentStatus !== "PAID" ? (
+              <p className="text-[#56685d]">Waiting for the online payment before shipping.</p>
+            ) : pickupErr ? (
+              <p role="alert" className="rounded-lg bg-[#fbe6e0] px-3 py-2 text-[#a3361f]">Shiprocket: {pickupErr}</p>
+            ) : (
+              <form action={shipWithShiprocket.bind(null, o.id)} className="flex flex-col gap-3">
+                <label className="flex flex-col gap-1">Pickup from
+                  <select name="pickup" className="a-input" required>
+                    {pickups.map((p) => <option key={p.name} value={p.name}>{p.name} – {p.city} {p.pincode}</option>)}
+                  </select>
+                </label>
+                <div className="grid grid-cols-4 gap-2">
+                  {([["weight", "Weight kg", 0.5, "0.01"], ["length", "L cm", 15, "1"], ["breadth", "B cm", 10, "1"], ["height", "H cm", 10, "1"]] as const).map(([n, l, d, step]) => (
+                    <label key={n} className="flex flex-col gap-1 text-[13px]">{l}<input name={n} type="number" min="0" step={step} defaultValue={d} className="a-input" required /></label>
+                  ))}
+                </div>
+                <p className="text-[13px] text-[#56685d]">Shiprocket picks the recommended courier, books the pickup and makes the label. Shipping is charged to the Shiprocket wallet.</p>
+                <button className="a-btn" disabled={!pickups.length}>Ship with Shiprocket</button>
+                {!pickups.length && <p className="text-[13px] text-[#a3361f]">Add a pickup address in Shiprocket first.</p>}
+              </form>
+            )}
           </section>
           <section className="a-card text-sm leading-6">
             <h2 className="mb-2 font-sans text-lg font-semibold">Customer</h2>

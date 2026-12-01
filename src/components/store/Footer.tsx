@@ -74,6 +74,7 @@ export function Footer({ pages, settings, socials }: Props) {
         <div>
           <h2 className="mb-3 text-xs font-semibold uppercase tracking-[.14em] text-gold">Support &amp; information</h2>
           <ul className="grid gap-2 text-[15px] text-[#c9d4c8]">
+            <li><Link href="/track" className="hover:text-white">Track your order</Link></li>
             {pages.map((p) => (
               <li key={p.slug}><Link href={p.slug === "about-us" ? "/our-story" : `/${p.slug}`} className="hover:text-white">{p.title}</Link></li>
             ))}

@@ -78,11 +78,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       <section aria-labelledby="orders-h" className="mt-8 rounded-3xl bg-white p-5 sm:p-6">
         <h2 id="orders-h" className="font-sans text-lg font-semibold">Track my order</h2>
         <p className="mt-1 leading-7 text-muted">
-          Open the order link we sent after checkout to see its status. Can’t find it? Our team will help — just share your phone number.
+          See where your order is with your order number and phone number. Need help? Our team is a message away.
         </p>
         <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+          <Link href="/track" className="btn-primary">Track your order</Link>
           {wa && (
-            <a href={`https://wa.me/${wa}?text=${encodeURIComponent("Hello NUPAL, I’d like to check my order status.")}`} target="_blank" rel="noopener noreferrer" className="btn-primary">
+            <a href={`https://wa.me/${wa}?text=${encodeURIComponent("Hello NUPAL, I’d like to check my order status.")}`} target="_blank" rel="noopener noreferrer" className="btn-outline">
               Ask on WhatsApp
             </a>
           )}
