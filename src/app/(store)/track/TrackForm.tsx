@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState } from "react";
 import { trackOrder, type TrackResult } from "./actions";
+import { CancelOrder } from "@/components/store/CancelOrder";
 
 const STEPS = [
   ["NEW", "Order placed"],
@@ -45,7 +46,7 @@ export function TrackForm() {
           </div>
 
           {r.status === "CANCELLED" ? (
-            <p className="rounded-xl bg-[#fbe6e0] px-4 py-3 font-semibold text-[#a3361f]">This order was cancelled.</p>
+            <p className="rounded-xl bg-[#fbe6e0] px-4 py-3 font-semibold text-[#a3361f]">This order was cancelled.{r.refunded ? ` Your refund of ₹${r.total} has started (5–7 working days).` : ""}</p>
           ) : (
             <ol className="grid grid-cols-4 gap-2">
               {STEPS.map(([s, label], i) => (
@@ -80,6 +81,9 @@ export function TrackForm() {
           <ul className="flex flex-col gap-1 border-t border-line pt-4 text-sm text-muted">
             {r.items.map((i) => <li key={i}>{i}</li>)}
           </ul>
+          {r.canCancel && (
+            <CancelOrder key={r.number} number={r.number} phone={r.phone} refundNote={r.paidOnline ? `₹${r.total} will be refunded to your original payment method through PayU.` : undefined} />
+          )}
         </section>
       )}
     </div>

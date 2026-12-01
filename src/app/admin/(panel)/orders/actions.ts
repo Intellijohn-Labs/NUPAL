@@ -7,20 +7,27 @@ import { db } from "@/lib/db";
 import { notify } from "@/lib/notify";
 import { redirect } from "next/navigation";
 import { refreshTracking, shipOrder } from "@/lib/shiprocket";
+import { cancelOrder, refundOrder } from "@/lib/cancel-order";
 
 export async function setOrderStatus(id: string, status: OrderStatus) {
   await requireArea("orders");
+  if (status === "CANCELLED") return cancelFromAdmin(id);
   const order = await db.order.findUnique({ where: { id }, include: { items: true } });
   if (!order) return;
+  if (order.status === "CANCELLED" && order.paymentStatus === "REFUNDED") return; // refunded orders stay cancelled
   await db.$transaction(async (tx) => {
-    // Return stock when an order is cancelled (and take it again if un-cancelled).
-    if (status === "CANCELLED" && order.status !== "CANCELLED") {
-      for (const i of order.items) if (i.variantId) await tx.variant.update({ where: { id: i.variantId }, data: { stock: { increment: i.qty } } });
-    }
-    if (order.status === "CANCELLED" && status !== "CANCELLED") {
+    // Restoring a cancelled order takes its stock again (cancelling is handled by cancelOrder).
+    if (order.status === "CANCELLED") {
       for (const i of order.items) if (i.variantId) await tx.variant.update({ where: { id: i.variantId }, data: { stock: { decrement: i.qty } } });
     }
-    await tx.order.update({ where: { id }, data: { status, ...(status === "DELIVERED" && order.paymentMethod === "COD" ? { paymentStatus: "PAID" } : {}) } });
+    await tx.order.update({
+      where: { id },
+      data: {
+        status,
+        ...(order.status === "CANCELLED" ? { cancelledBy: null, cancelledAt: null } : {}),
+        ...(status === "DELIVERED" && order.paymentMethod === "COD" ? { paymentStatus: "PAID" } : {}),
+      },
+    });
   });
   await notify({ kind: "order.status", number: order.number, phone: order.phone, email: order.email, text: `Order status: ${status}` });
   revalidatePath(`/admin/orders/${id}`);
@@ -73,4 +80,20 @@ export async function refreshOrderTracking(id: string) {
   }
   revalidatePath(`/admin/orders/${id}`);
   redirect(`/admin/orders/${id}${msg}`);
+}
+
+/** Cancel from admin: cancels in Shiprocket, returns stock and refunds paid online orders through PayU. */
+async function cancelFromAdmin(id: string) {
+  const r = await cancelOrder(id, "admin");
+  revalidatePath(`/admin/orders/${id}`);
+  revalidatePath("/admin/orders");
+  const q = !r.ok ? `cancelerr=${encodeURIComponent(r.error)}` : r.refundError ? `refunderr=${encodeURIComponent(r.refundError)}` : `cancelled=${r.refunded ? "refunded" : "1"}`;
+  redirect(`/admin/orders/${id}?${q}`);
+}
+
+export async function retryRefund(id: string) {
+  await requireArea("orders");
+  const r = await refundOrder(id);
+  revalidatePath(`/admin/orders/${id}`);
+  redirect(`/admin/orders/${id}?${r.ok ? "cancelled=refunded" : `refunderr=${encodeURIComponent(r.error ?? "Refund failed")}`}`);
 }

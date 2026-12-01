@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import { inr } from "@/lib/format";
 import { ClearCart } from "@/components/store/ClearCart";
 import { settlePayu } from "@/lib/payu-orders";
+import { customerCanCancel } from "@/lib/cancel-order";
+import { CancelOrder } from "@/components/store/CancelOrder";
 
 export const metadata: Metadata = { title: "Your order", robots: { index: false } };
 
@@ -20,15 +22,17 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const online = order.paymentMethod === "ONLINE";
   const paid = order.paymentStatus === "PAID";
   const failed = online && order.paymentStatus === "FAILED";
-  const waiting = online && !paid && !failed;
+  const cancelled = !failed && order.status === "CANCELLED";
+  const refunded = order.paymentStatus === "REFUNDED";
+  const waiting = online && !paid && !failed && !cancelled && !refunded;
   const first = order.customerName.split(" ")[0];
 
   return (
     <div className="container-x flex max-w-[640px] flex-col items-center gap-5 py-16 text-center">
       {/* the cart is kept until an online payment is confirmed */}
       {(!online || paid) && <ClearCart />}
-      <span className={`flex h-20 w-20 items-center justify-center rounded-full ${failed ? "bg-[#a3361f]" : waiting ? "bg-[#C9A45C]" : "bg-sage"}`}>
-        {failed ? (
+      <span className={`flex h-20 w-20 items-center justify-center rounded-full ${failed || cancelled ? "bg-[#a3361f]" : waiting ? "bg-[#C9A45C]" : "bg-sage"}`}>
+        {failed || cancelled ? (
           <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         ) : waiting ? (
           <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2" /></svg>
@@ -37,7 +41,15 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         )}
       </span>
 
-      {failed ? (
+      {cancelled ? (
+        <>
+          <h1 className="text-4xl">Order cancelled</h1>
+          <p className="text-lg text-muted">
+            Order <span className="font-semibold text-ink">#{order.number}</span> is cancelled.
+            {refunded ? ` Your refund of ${inr(order.total)} has started and usually reaches your account in 5–7 working days.` : online && paid ? " Your refund will be sent shortly." : ""}
+          </p>
+        </>
+      ) : failed ? (
         <>
           <h1 className="text-4xl">Payment didn’t go through</h1>
           <p className="text-lg text-muted">No money was taken for order #{order.number}. Your cart is still saved, so you can try again or choose cash on delivery.</p>
@@ -67,12 +79,15 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         </ul>
         <div className="my-3 h-px bg-line" />
         <div className="flex justify-between font-semibold">
-          <span>Total ({online ? (paid ? "paid online" : failed ? "not paid" : "online payment") : "cash on delivery"})</span>
+          <span>Total ({online ? (refunded ? "refunded" : paid ? "paid online" : failed ? "not paid" : "online payment") : "cash on delivery"})</span>
           <span>{inr(order.total)}</span>
         </div>
         <p className="mt-3 text-sm text-muted">Delivering to {order.address}, {order.city}, {order.state} – {order.pincode}</p>
       </div>
-      {!failed && (
+      {customerCanCancel(order) && (
+        <CancelOrder number={order.number} refundNote={online && paid ? `${inr(order.total)} will be refunded to your original payment method through PayU.` : undefined} />
+      )}
+      {!failed && !cancelled && (
         <div className="flex flex-wrap justify-center gap-3">
           <Link href="/shop" className="btn-primary">Continue shopping</Link>
           <Link href="/track" className="btn-outline">Track this order</Link>

@@ -2,6 +2,7 @@
 
 import { db } from "@/lib/db";
 import { refreshTracking, shiprocketEnabled, trackingUrl, type TrackEvent } from "@/lib/shiprocket";
+import { customerCanCancel } from "@/lib/cancel-order";
 
 type Entered = { entered: { number: string; phone: string } };
 export type TrackResult =
@@ -17,6 +18,11 @@ export type TrackResult =
       courierStatus: string | null;
       events: TrackEvent[];
       items: string[];
+      canCancel: boolean;
+      paidOnline: boolean;
+      refunded: boolean;
+      total: number;
+      phone: string;
     } & Entered)
   | null;
 
@@ -53,5 +59,10 @@ export async function trackOrder(_prev: TrackResult, form: FormData): Promise<Tr
     courierStatus: order.trackStatus,
     events: (Array.isArray(order.trackEvents) ? order.trackEvents : []) as TrackEvent[],
     items: order.items.map((i) => `${i.productName} · ${i.variantLabel} × ${i.qty}`),
+    canCancel: customerCanCancel(order),
+    paidOnline: order.paymentMethod === "ONLINE" && order.paymentStatus === "PAID",
+    refunded: order.paymentStatus === "REFUNDED",
+    total: order.total,
+    phone,
   };
 }

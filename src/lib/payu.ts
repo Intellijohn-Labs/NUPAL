@@ -75,3 +75,23 @@ export async function payuVerify(txnid: string): Promise<{ status: string; amoun
     return null;
   }
 }
+
+/**
+ * Asks PayU to refund a captured payment (fully or partly). PayU queues it and the money reaches the customer's
+ * account in about 5–7 working days. `token` must be unique per refund request (PayU rejects repeats).
+ */
+export async function payuRefund(mihpayid: string, amount: number, token: string): Promise<{ ok: true; requestId: string } | { ok: false; error: string }> {
+  const c = creds();
+  if (!c) return { ok: false, error: "PayU is not configured." };
+  const command = "cancel_refund_transaction";
+  const body = new URLSearchParams({ key: c.key, command, var1: mihpayid, var2: token, var3: payuAmount(amount), hash: sha512(`${c.key}|${command}|${mihpayid}|${c.salt}`) });
+  const url = env() === "live" ? "https://info.payu.in/merchant/postservice?form=2" : "https://test.payu.in/merchant/postservice?form=2";
+  try {
+    const res = await fetch(url, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" }, cache: "no-store" });
+    const data = (await res.json()) as { status?: number | string; msg?: string; request_id?: string | number };
+    if (Number(data.status) === 1) return { ok: true, requestId: String(data.request_id ?? token) };
+    return { ok: false, error: data.msg || "PayU didn’t accept the refund." };
+  } catch (e) {
+    return { ok: false, error: `Couldn’t reach PayU (${(e as Error).message}).` };
+  }
+}

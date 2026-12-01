@@ -174,3 +174,8 @@ function orderStatusFor(s: string): OrderStatus | null {
 
 /** Public tracking page on Shiprocket for an AWB. */
 export const trackingUrl = (awb: string) => `https://shiprocket.co/tracking/${encodeURIComponent(awb)}`;
+
+/** Cancels the order in Shiprocket (before pickup the courier booking is dropped and the wallet credited back). */
+export async function cancelShiprocketOrder(srOrderId: string) {
+  await sr("/orders/cancel", { body: { ids: [Number(srOrderId)] } });
+}

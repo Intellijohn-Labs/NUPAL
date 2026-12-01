@@ -5,7 +5,8 @@ import { requireArea } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { inr } from "@/lib/format";
 import { PageHeader, Pill } from "@/components/admin/PageHeader";
-import { refreshOrderTracking, setOrderPayment, setOrderStatus, shipWithShiprocket } from "../actions";
+import { ConfirmButton } from "@/components/admin/ui";
+import { refreshOrderTracking, retryRefund, setOrderPayment, setOrderStatus, shipWithShiprocket } from "../actions";
 import { pickupLocations, shiprocketEnabled, trackingUrl, type PickupLocation, type TrackEvent } from "@/lib/shiprocket";
 import { ORDER_STATUS_TONE as STATUS_TONE } from "@/components/admin/orderStatus";
 
@@ -59,10 +60,21 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
                 <form action={setOrderStatus.bind(null, o.id, nextStatus)}><button className="a-btn">Mark {nextStatus.toLowerCase()}</button></form>
               )}
               {o.status !== "CANCELLED" && o.status !== "DELIVERED" && (
-                <form action={setOrderStatus.bind(null, o.id, "CANCELLED")}><button className="a-btn-danger">Cancel order</button></form>
+                <form action={setOrderStatus.bind(null, o.id, "CANCELLED")}><ConfirmButton message={`Cancel order #${o.number}?${o.paymentMethod === "ONLINE" && o.paymentStatus === "PAID" ? ` ${inr(o.total)} will be refunded to the customer through PayU.` : ""}${o.srOrderId ? " The Shiprocket order will be cancelled too." : ""}`}>Cancel order</ConfirmButton></form>
               )}
-              {o.status === "CANCELLED" && <form action={setOrderStatus.bind(null, o.id, "NEW")}><button className="a-btn-ghost">Restore order</button></form>}
+              {o.status === "CANCELLED" && o.paymentStatus !== "REFUNDED" && <form action={setOrderStatus.bind(null, o.id, "NEW")}><button className="a-btn-ghost">Restore order</button></form>}
+              {o.status === "CANCELLED" && o.paymentMethod === "ONLINE" && o.paymentStatus === "PAID" && o.paymentRef && (
+                <form action={retryRefund.bind(null, o.id)}><ConfirmButton className="a-btn" message={`Refund ${inr(o.total)} to the customer through PayU?`}>Refund {inr(o.total)} via PayU</ConfirmButton></form>
+              )}
             </div>
+            {o.status !== "CANCELLED" && o.status !== "DELIVERED" && o.paymentMethod === "ONLINE" && o.paymentStatus === "PAID" && (
+              <p className="text-[13px] text-[#56685d]">Cancelling refunds {inr(o.total)} to the customer through PayU{o.srOrderId ? " and cancels the Shiprocket order" : ""}.</p>
+            )}
+            {sp.cancelled && <p className="rounded-lg bg-[#e6f3ea] px-3 py-2 text-sm text-[#1f5c36]">{sp.cancelled === "refunded" ? `Refund of ${inr(o.total)} sent to PayU. It reaches the customer in about 5–7 working days.` : "Order cancelled."}</p>}
+            {sp.cancelerr && <p role="alert" className="rounded-lg bg-[#fbe6e0] px-3 py-2 text-sm text-[#a3361f]">{sp.cancelerr}</p>}
+            {sp.refunderr && <p role="alert" className="rounded-lg bg-[#fbe6e0] px-3 py-2 text-sm text-[#a3361f]">Order cancelled, but the refund didn’t go through: {sp.refunderr}</p>}
+            {o.cancelledBy && <p className="text-[13px] text-[#56685d]">Cancelled by {o.cancelledBy}{o.cancelledAt ? ` on ${o.cancelledAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}` : ""}.</p>}
+            {o.refundRef && <p className="text-[13px] text-[#56685d]">PayU refund request {o.refundRef}{o.refundedAt ? ` · ${o.refundedAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}` : ""}</p>}
             <p className="text-sm">Payment: {o.paymentMethod} · <span className="font-semibold">{o.paymentStatus.toLowerCase()}</span></p>
             {o.paymentStatus !== "PAID" && <form action={setOrderPayment.bind(null, o.id, "PAID")}><button className="a-btn-ghost">Mark as paid</button></form>}
           </section>
