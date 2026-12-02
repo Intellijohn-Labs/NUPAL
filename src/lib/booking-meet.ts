@@ -98,12 +98,13 @@ export async function sendBookingEmail(bookingId: string, kind: BookingEmailKind
     if (kind === "cancelled") {
       subject = `Consultation #${b.number} cancelled – Nupal Ayurveda`;
       heading = "Your consultation is cancelled";
-      intro = `Hi ${first}, your ${esc(b.type.name.toLowerCase())} with <b>${esc(b.doctor.name)}</b> on <b>${when}</b> has been cancelled. You can book a new time whenever you like.`;
+      intro = `Hi ${first}, your ${esc(b.type.name.toLowerCase())} with <b>${esc(b.doctor.name)}</b> on <b>${when}</b> has been cancelled.${b.paymentStatus === "REFUNDED" && b.fee ? ` Your fee of <b>₹${b.fee}</b> has been refunded and usually reaches your account in 5–7 working days.` : ""} You can book a new time whenever you like.`;
     } else {
       subject = `${kind === "rescheduled" ? "New time for" : "Booked:"} ${b.type.name.toLowerCase()} with ${b.doctor.name} – ${dateTimeLabel(b.startsAt)}`;
       heading = kind === "rescheduled" ? "Your consultation has a new time" : `You’re booked, ${first}`;
       intro = `Your <b>${esc(b.type.name.toLowerCase())}</b> with <b>${esc(b.doctor.name)}</b> is on <b>${when}</b> (${b.durationMin} minutes).`;
       if (pending) intro += " We’ll confirm once the consultation fee is received.";
+      else if (b.paymentStatus === "PAID" && b.fee) intro += ` Consultation fee <b>₹${b.fee}</b> paid.`;
     }
 
     let how = "";

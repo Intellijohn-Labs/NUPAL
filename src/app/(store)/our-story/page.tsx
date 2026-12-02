@@ -455,7 +455,7 @@ export default async function OurStoryPage() {
               <ul className="grid gap-2.5">
                 {([
                   ["person", "Guidance from qualified Ayurvedic physicians"],
-                  ["shield", "Video call, phone call or in-clinic consultation"],
+                  ["shield", "Video consultations with our doctors"],
                   ["shield", "Medicines dispatched to your door"],
                 ] as const).map(([icon, text]) => (
                   <li key={text} className="flex min-h-12 items-center gap-3 rounded-xl bg-white px-4 text-[15px] text-[#174D36]">

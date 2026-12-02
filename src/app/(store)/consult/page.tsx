@@ -5,13 +5,14 @@ import { BookingWidget } from "@/components/store/BookingWidget";
 
 export const metadata: Metadata = {
   title: "Consult an Ayurvedic doctor",
-  description: "Book a video, phone or in-clinic consultation with NUPAL’s Ayurvedic doctors in under a minute.",
+  description: "Book a video consultation with Nupal’s Ayurvedic doctors on Google Meet in under a minute.",
 };
 
 const FAQ = [
-  ["Do I need to create an account?", "No. Your name and WhatsApp number are enough to book."],
-  ["How do I join a video consultation?", "We send the video link on WhatsApp before your slot. It opens on any phone — no app download needed."],
-  ["Can I reschedule or cancel?", "Yes. Reply to your WhatsApp confirmation and our team will move or cancel your slot."],
+  ["Do I need to create an account?", "No. Your name, WhatsApp number and email are enough to book."],
+  ["How much does it cost?", "The video consultation fee is paid online when you book, through PayU (UPI, cards or net banking)."],
+  ["How do I join the video consultation?", "As soon as your payment is confirmed you get a Google Meet link on screen and by email. It opens on any phone or computer."],
+  ["Can I reschedule or cancel?", "Yes. Reply to your confirmation email or message us on WhatsApp and our team will move or cancel your slot. If we cancel, your fee is refunded."],
   ["Is my health information private?", "Yes. Your details are visible only to our doctors and authorised NUPAL staff."],
 ];
 
@@ -29,7 +30,7 @@ export default async function ConsultPage({ searchParams }: { searchParams: Prom
         <div className="flex flex-col gap-6">
           <h1 className="text-[clamp(34px,4.2vw,54px)] leading-[1.1]">Consult an Ayurvedic doctor</h1>
           <p className="max-w-[54ch] text-lg leading-8 text-muted">
-            Get personal advice for your health concern and the right medicines for you — by video, phone or at our clinic. Booking takes under a
+            Get personal advice for your health concern and the right medicines for you, on a video call with our doctors. Booking takes under a
             minute and needs no account.
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -45,7 +46,7 @@ export default async function ConsultPage({ searchParams }: { searchParams: Prom
             ))}
           </div>
           <ol className="grid gap-3 sm:grid-cols-2">
-            {["Choose a doctor and how to meet", "Pick a date and open time", "Share your name, WhatsApp number and concern", "Get confirmation on WhatsApp"].map((s, i) => (
+            {["Choose your doctor", "Pick a date and open time", "Share your details and pay the fee online", "Get your Google Meet link by email"].map((s, i) => (
               <li key={s} className="flex items-start gap-3 rounded-xl bg-white p-4">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-semibold text-[#1b1608]">{i + 1}</span>
                 <span className="text-[15px]">{s}</span>

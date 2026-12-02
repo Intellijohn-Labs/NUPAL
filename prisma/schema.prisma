@@ -264,6 +264,10 @@ model Booking {
   paymentStatus PaymentStatus    @default(PENDING)
   meetingLink   String?
   calendarEventId String? // Google Calendar event holding the Meet link (video consultations)
+  payuTxnId     String?          @unique // our PayU transaction id for the consultation fee
+  paymentRef    String? // PayU payment id (mihpayid)
+  paymentMode   String? // UPI, CC, NB… as reported by PayU
+  refundRef     String? // PayU refund request id
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 

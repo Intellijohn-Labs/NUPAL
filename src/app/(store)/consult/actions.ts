@@ -7,6 +7,10 @@ import { dateTimeLabel, istToUtc, todayIST } from "@/lib/time";
 import { notify } from "@/lib/notify";
 import { after } from "next/server";
 import { ensureMeet, sendBookingEmail } from "@/lib/booking-meet";
+import { headers } from "next/headers";
+import { randomBytes } from "node:crypto";
+import { payuEnabled, payuForm } from "@/lib/payu";
+import { BOOKING_TXN_PREFIX } from "@/lib/payu-bookings";
 
 const schema = z.object({
   typeId: z.string().min(1),
@@ -23,7 +27,7 @@ const schema = z.object({
 
 export type BookingInput = z.infer<typeof schema>;
 export type BookingResult =
-  | { ok: true; number: number; doctor: string; type: string; when: string; fee: number | null; status: string; email: string | null; meetLink: string | null }
+  | { ok: true; number: number; doctor: string; type: string; when: string; fee: number | null; status: string; email: string | null; meetLink: string | null; payu?: { action: string; fields: Record<string, string> } }
   | { ok: false; error: string };
 
 export async function createBooking(input: BookingInput): Promise<BookingResult> {
@@ -44,6 +48,9 @@ export async function createBooking(input: BookingInput): Promise<BookingResult>
   if (!doctor) return { ok: false, error: "Doctor not found." };
 
   const paid = type.fee != null && type.fee > 0;
+  if (paid && !payuEnabled()) return { ok: false, error: "Online payment is not available right now. Please try again later or message us on WhatsApp." };
+  if (paid && !d.email) return { ok: false, error: "Enter your email for the payment receipt and your video call link." };
+  const payuTxnId = paid ? `${BOOKING_TXN_PREFIX}${Date.now().toString(36)}${randomBytes(4).toString("hex")}`.toUpperCase() : null;
   const booking = await db.booking.create({
     data: {
       doctorId,
@@ -58,9 +65,29 @@ export async function createBooking(input: BookingInput): Promise<BookingResult>
       notes: d.notes || null,
       fee: type.fee,
       status: paid ? "PENDING_PAYMENT" : "CONFIRMED",
+      payuTxnId,
     },
   });
   const when = dateTimeLabel(booking.startsAt);
+
+  if (paid) {
+    // Fee first: PayU sends the patient back to /api/payu/return, which confirms the booking, makes the Meet
+    // link and emails it. Unpaid bookings hold the slot for 20 minutes.
+    const h = await headers();
+    const host = h.get("x-forwarded-host") ?? h.get("host");
+    const proto = h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
+    const payu = payuForm({
+      txnid: payuTxnId!,
+      amount: type.fee!,
+      productinfo: `NUPAL consultation #${booking.number}`,
+      firstname: d.name.split(/\s+/)[0].slice(0, 60),
+      email: d.email!,
+      phone: d.phone,
+      orderId: booking.id,
+      baseUrl: `${proto}://${host}`,
+    });
+    return { ok: true, number: booking.number, doctor: doctor.name, type: type.name, when, fee: type.fee, status: booking.status, email: booking.email, meetLink: null, payu };
+  }
   await notify({
     kind: "booking.created",
     number: booking.number,

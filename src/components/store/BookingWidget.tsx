@@ -6,6 +6,22 @@ import { createBooking, type BookingResult } from "@/app/(store)/consult/actions
 import { inr, minToLabel } from "@/lib/format";
 import { dateLabel } from "@/lib/time";
 
+/** Sends the browser to PayU's payment page with the signed fields from the server. */
+function goToPayu(p: { action: string; fields: Record<string, string> }) {
+  const f = document.createElement("form");
+  f.method = "POST";
+  f.action = p.action;
+  for (const [k, v] of Object.entries(p.fields)) {
+    const i = document.createElement("input");
+    i.type = "hidden";
+    i.name = k;
+    i.value = v;
+    f.appendChild(i);
+  }
+  document.body.appendChild(f);
+  f.submit();
+}
+
 type Doctor = { id: string; name: string };
 type CType = { id: string; key: string; name: string; description: string; durationMin: number; fee: number | null };
 
@@ -28,6 +44,7 @@ export function BookingWidget({ doctors, types, initialConcern = "" }: { doctors
   const [error, setError] = useState("");
   const [done, setDone] = useState<Extract<BookingResult, { ok: true }> | null>(null);
   const [pending, start] = useTransition();
+  const [paying, setPaying] = useState(false);
   const type = types.find((t) => t.id === typeId);
 
   useEffect(() => {
@@ -67,12 +84,16 @@ export function BookingWidget({ doctors, types, initialConcern = "" }: { doctors
         notes: get("notes"),
       });
       if (!res.ok) return setError(res.error);
+      if (res.payu) {
+        setPaying(true);
+        return goToPayu(res.payu); // the booking is confirmed when PayU sends the patient back
+      }
       setDone(res);
       setStep(4);
     });
   }
 
-  const titles = ["", "How would you like to consult?", "Pick a date and time", "Your details", "You’re booked"];
+  const titles = ["", types.length === 1 ? "Choose your doctor" : "How would you like to consult?", "Pick a date and time", "Your details", "You’re booked"];
   const progress = step === 4 ? 100 : step * 30;
   const morning = (slots ?? []).filter((m) => m < 14 * 60);
   const evening = (slots ?? []).filter((m) => m >= 14 * 60);
@@ -237,10 +258,17 @@ export function BookingWidget({ doctors, types, initialConcern = "" }: { doctors
               <textarea id="b-notes" name="notes" rows={2} className="field h-auto py-3" />
             </div>
             {error && <p role="alert" className="col-span-2 rounded-lg bg-[#fbe6e0] px-3 py-2 text-sm text-[#a3361f]">{error}</p>}
+            {type?.fee ? (
+              <p className="col-span-2 rounded-lg bg-cream px-3 py-2 text-sm">
+                Consultation fee <b>{inr(type.fee)}</b>, paid securely through PayU (UPI, cards, net banking). Your Google Meet link is emailed as soon as the payment is confirmed.
+              </p>
+            ) : null}
             <p className="col-span-2 text-sm text-muted">Your details are shared only with our doctors and authorised staff.</p>
             <div className="col-span-2 flex gap-3">
               <button type="button" className="btn-outline" onClick={() => setStep(2)}>Back</button>
-              <button type="submit" className="btn-primary flex-1" disabled={pending}>{pending ? "Booking…" : "Confirm booking"}</button>
+              <button type="submit" className="btn-primary flex-1" disabled={pending || paying}>
+                {paying ? "Opening secure payment…" : pending ? "Booking…" : type?.fee ? `Pay ${inr(type.fee)} and book` : "Confirm booking"}
+              </button>
             </div>
           </form>
         )}

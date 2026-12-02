@@ -1,6 +1,9 @@
 import { db } from "./db";
 import { addDays, istToUtc, todayIST, utcToIst, weekdayOf, IST_OFFSET_MIN } from "./time";
 
+/** How long an unpaid booking holds its slot while the patient pays on PayU. */
+export const PAYMENT_HOLD_MIN = 20;
+
 export type Slot = { min: number; doctorIds: string[] };
 
 /** Minimum notice before a slot can be booked. */
@@ -28,7 +31,8 @@ export async function getSlots(date: string, typeId: string, doctorId: string | 
     where: {
       doctorId: { in: doctors.map((d) => d.id) },
       startsAt: { gte: dayStart, lt: dayEnd },
-      status: { in: ["CONFIRMED", "PENDING_PAYMENT"] },
+      // confirmed bookings, and unpaid ones for 20 minutes while the patient is on PayU
+      OR: [{ status: "CONFIRMED" }, { status: "PENDING_PAYMENT", createdAt: { gte: new Date(Date.now() - PAYMENT_HOLD_MIN * 60_000) } }],
     },
     select: { doctorId: true, startsAt: true, durationMin: true },
   });

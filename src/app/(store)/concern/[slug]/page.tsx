@@ -209,7 +209,7 @@ export default async function ConcernPage({ params }: { params: P }) {
             <p className="text-xs font-medium uppercase tracking-[.18em] text-gold">Personal guidance</p>
             <h2 id="expert-h" className="mt-2 text-[clamp(30px,3.6vw,46px)] leading-tight">Ask an Ayurvedic expert about {lower}</h2>
             <p className="mt-4 max-w-[48ch] text-lg font-light leading-8 text-[#c9d4c8]">
-              Every person is different. Tell our experts about your {lower} concern and get advice on the right medicines for you — by video, phone or at our Kochi clinic.
+              Every person is different. Tell our experts about your {lower} concern and get advice on the right medicines for you on a video call with our doctors.
             </p>
             <Link href={`/consult?concern=${encodeURIComponent(concern.name)}`} className="btn-gold mt-7">
               Book a consultation

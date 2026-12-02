@@ -9,6 +9,7 @@ import { str } from "@/lib/form";
 import { notify } from "@/lib/notify";
 import { dateTimeLabel, istToUtc } from "@/lib/time";
 import { cancelMeet, ensureMeet, moveMeet, sendBookingEmail } from "@/lib/booking-meet";
+import { payuRefund } from "@/lib/payu";
 
 async function guard(id: string) {
   const user = await requireArea("bookings");
@@ -23,6 +24,12 @@ export async function setBookingStatus(id: string, status: BookingStatus) {
   if (status === "CANCELLED" && b.status !== "CANCELLED") {
     await notify({ kind: "booking.cancelled", number: b.number, phone: b.phone, email: b.email, text: "Your consultation has been cancelled." });
     await cancelMeet(id);
+    // paid online: refund the fee through PayU
+    if (b.paymentStatus === "PAID" && b.paymentRef && b.fee) {
+      const r = await payuRefund(b.paymentRef, b.fee, `RB${b.number}T${Date.now().toString(36)}`.slice(0, 23));
+      if (r.ok) await db.booking.update({ where: { id }, data: { paymentStatus: "REFUNDED", refundRef: r.requestId } });
+      else console.error(`[refund] booking #${b.number}: ${r.error}`);
+    }
     await sendBookingEmail(id, "cancelled");
   }
   if (status === "CONFIRMED" && b.status !== "CONFIRMED") {
