@@ -64,6 +64,21 @@ export async function cancelMeet(bookingId: string) {
   }
 }
 
+/** "Add to Google Calendar" link with the time and Meet link filled in (no Google account needed to open it). */
+function calendarLink(b: { startsAt: Date; durationMin: number; meetingLink: string | null; number: number; doctor: { name: string } }) {
+  const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const end = new Date(b.startsAt.getTime() + b.durationMin * 60_000);
+  const q = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `Video consultation with ${b.doctor.name} – Nupal Ayurveda`,
+    dates: `${fmt(b.startsAt)}/${fmt(end)}`,
+    details: `Booking #${b.number}
+Join: ${b.meetingLink ?? ""}`,
+    location: b.meetingLink ?? "",
+  });
+  return `https://calendar.google.com/calendar/render?${q}`;
+}
+
 export type BookingEmailKind = "confirmed" | "rescheduled" | "cancelled";
 
 /** Emails the patient about their consultation (only when they gave an email). */
@@ -95,7 +110,7 @@ export async function sendBookingEmail(bookingId: string, kind: BookingEmailKind
     let button: { label: string; href: string } | null = null;
     if (kind !== "cancelled") {
       if (video && b.meetingLink) {
-        how = `Join the video call from your phone or computer a couple of minutes early. You’ll also get a Google Calendar invite.<br><span style="color:${C.muted};font-size:13px">${esc(b.meetingLink)}</span>`;
+        how = `Join the video call from your phone or computer a couple of minutes early.<br><span style="color:${C.muted};font-size:13px">${esc(b.meetingLink)}</span><br><a href="${esc(calendarLink(b))}" style="color:${C.sage};font-size:13px">Add to Google Calendar</a>`;
         button = { label: "Join Google Meet", href: b.meetingLink };
       } else if (video) {
         how = "We’ll send your video call link before the consultation.";

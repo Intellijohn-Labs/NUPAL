@@ -72,13 +72,13 @@ async function call<T>(url: string, init: { method: string; body?: unknown }): P
 export type MeetEvent = { eventId: string; meetLink: string };
 
 /**
- * Creates the consultation on the clinic calendar with a Google Meet link and invites the patient
- * (Google sends them its own calendar invite).
+ * Creates the consultation on the clinic calendar with a Google Meet link. The patient is a guest (so they join
+ * the Meet without waiting to be let in), but Google sends no invites or updates: our own emails do that.
  */
 export async function createMeetEvent(e: { summary: string; description: string; start: Date; durationMin: number; attendees: string[]; requestId: string }): Promise<MeetEvent> {
   const end = new Date(e.start.getTime() + e.durationMin * 60_000);
   const j = await call<{ id?: string; hangoutLink?: string; conferenceData?: { entryPoints?: { entryPointType: string; uri: string }[] } }>(
-    `${API}?conferenceDataVersion=1&sendUpdates=all`,
+    `${API}?conferenceDataVersion=1&sendUpdates=none`,
     {
       method: "POST",
       body: {
@@ -97,16 +97,16 @@ export async function createMeetEvent(e: { summary: string; description: string;
   return { eventId: j.id, meetLink };
 }
 
-/** Moves the event to a new time (attendees get Google's update). */
+/** Moves the event to a new time (no Google email; we send our own). */
 export async function moveMeetEvent(eventId: string, start: Date, durationMin: number) {
   const end = new Date(start.getTime() + durationMin * 60_000);
-  await call(`${API}/${encodeURIComponent(eventId)}?sendUpdates=all`, {
+  await call(`${API}/${encodeURIComponent(eventId)}?sendUpdates=none`, {
     method: "PATCH",
     body: { start: { dateTime: start.toISOString(), timeZone: "Asia/Kolkata" }, end: { dateTime: end.toISOString(), timeZone: "Asia/Kolkata" } },
   });
 }
 
-/** Cancels the event (attendees get Google's cancellation). */
+/** Removes the event (no Google email; we send our own). */
 export async function cancelMeetEvent(eventId: string) {
-  await call(`${API}/${encodeURIComponent(eventId)}?sendUpdates=all`, { method: "DELETE" });
+  await call(`${API}/${encodeURIComponent(eventId)}?sendUpdates=none`, { method: "DELETE" });
 }
