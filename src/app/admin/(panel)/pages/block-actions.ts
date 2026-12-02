@@ -55,6 +55,7 @@ export async function saveBlock(id: string, f: FormData) {
       cta1Href: str(f, "cta1Href"),
       cta2Label: str(f, "cta2Label"),
       cta2Href: str(f, "cta2Href"),
+      image: keep(f, "image")[0] ?? null,
     };
   } else if (b.type === "intro") {
     data = { eyebrow: str(f, "eyebrow"), image: keep(f, "image")[0] ?? null, body: str(f, "body"), name: str(f, "name"), role: str(f, "role") };

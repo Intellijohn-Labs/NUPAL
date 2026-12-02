@@ -36,6 +36,38 @@ function Eyebrow({ children, light = false }: { children: React.ReactNode; light
 function H2({ id, children, light = false }: { id: string; children: React.ReactNode; light?: boolean }) {
   return <h2 id={id} className={`mt-2 text-[clamp(28px,3.4vw,44px)] font-semibold leading-tight ${light ? "text-white" : "text-[#174D36]"}`}>{children}</h2>;
 }
+/** Drawn stand-in for the banner photo: a calm profile with flowing hair and herbal leaves, in the page colours. */
+function HairArt() {
+  return (
+    <svg viewBox="0 0 250 320" role="img" aria-label="Illustration of healthy hair and Ayurvedic herbs" className="absolute inset-0 h-full w-full">
+      <defs>
+        <linearGradient id="ha-hair" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2C6A48" />
+          <stop offset="1" stopColor="#174D36" />
+        </linearGradient>
+      </defs>
+      {/* sun disc behind the head */}
+      <circle cx="132" cy="150" r="78" fill="#F3DFAF" />
+      {/* neck and shoulders */}
+      <path d="M96 236c6-10 8-22 8-34h40c0 12 2 24 8 34 22 6 44 16 58 34v50H38v-50c14-18 36-28 58-34z" fill="#E6CFA0" />
+      {/* face profile (facing left) */}
+      <path d="M150 92c22 6 34 26 32 50-1 12-4 22-10 30 3 10 2 20-6 26-6 4-14 5-22 4l-10 6c-8 2-16-2-18-10V140c0-26 12-46 34-48z" fill="#EBD5A8" />
+      <path d="M182 146l9 14-8 3" fill="none" stroke="#C9A45C" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      {/* flowing hair */}
+      <path d="M150 74c-40-6-74 18-80 58-4 28 6 52 4 78-2 20-12 34-24 44 26 2 50-8 64-26 10 16 30 22 48 16-14-10-20-26-18-44 2-20 18-30 22-52 4-22 8-34 28-36 4-24-20-36-44-38z" fill="url(#ha-hair)" />
+      <path d="M92 118c10-16 28-26 48-26M84 150c6-22 22-38 44-42M82 186c2-22 14-40 32-48" fill="none" stroke="#5E9A6A" strokeWidth="3" strokeLinecap="round" opacity=".7" />
+      {/* herbal leaves */}
+      <g fill="#84B641">
+        <path d="M190 64c18-4 34 4 40 18-18 6-34 0-40-18z" />
+        <path d="M200 92c16 2 28 14 28 28-16 0-28-10-28-28z" opacity=".85" />
+        <path d="M44 84c-4-16 4-30 18-36 6 16 0 30-18 36z" />
+        <path d="M30 116c2-14 14-24 28-24 0 14-12 24-28 24z" opacity=".85" />
+      </g>
+      <path d="M196 66c10 10 18 24 22 40M48 80c-6 10-12 22-14 34" fill="none" stroke="#2C6A48" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 const paras = (s?: string) => (s ?? "").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 
 export default async function AlopeciaPage() {
@@ -68,7 +100,7 @@ export default async function AlopeciaPage() {
   ]);
   const wa = settings.whatsappNumber.replace(/\D/g, "");
   const lines = (hero.headline || "Natural Hair Regrowth,\nThe Ayurvedic Way.").split("\n").map((l) => l.trim()).filter(Boolean);
-  const heroImg = about.data.image || types.data.people?.find((p) => p.photo)?.photo || null;
+  const heroImg = hero.image || null; // Admin → Alopecia Treatment → Story banner → Banner photo
 
   return (
     <div>
@@ -84,9 +116,10 @@ export default async function AlopeciaPage() {
         media={
           <Arch>
             {heroImg ? (
-              <Image src={heroImg} alt="Hair regrowth after Ayurvedic alopecia treatment" fill priority sizes="(max-width: 1024px) 46vw, 290px" className="object-cover" />
+              // fills the whole arch; the centre of the photo is kept when it is trimmed to the arch shape
+              <Image src={heroImg} alt="Ayurvedic alopecia care at Nupal" fill priority sizes="(max-width: 1024px) 46vw, 290px" className="object-cover object-center" />
             ) : (
-              <div className="h-full w-full bg-[#2A6C4C]" />
+              <HairArt />
             )}
           </Arch>
         }

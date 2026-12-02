@@ -18,7 +18,7 @@ export const BLOCK_LABELS: Record<string, { name: string; help: string }> = {
 };
 
 /** Our Story banner. `headline`: one line per row; the last row is shown in cream. */
-export type HeroData = { eyebrow?: string; headline?: string; text?: string; cta1Label?: string; cta1Href?: string; cta2Label?: string; cta2Href?: string };
+export type HeroData = { eyebrow?: string; headline?: string; text?: string; cta1Label?: string; cta1Href?: string; cta2Label?: string; cta2Href?: string; image?: string | null };
 export type IntroData = { eyebrow?: string; image?: string | null; body?: string; name?: string; role?: string };
 export type FounderData = { eyebrow?: string; image?: string | null; quote?: string; body?: string; badge?: string; badgeSub?: string };
 export type DuoData = { eyebrow?: string; cards?: { title: string; text: string }[] };
