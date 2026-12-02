@@ -192,6 +192,7 @@ model Doctor {
   name           String
   slug           String         @unique
   qualifications String         @default("BAMS")
+  email          String? // private: gets each consultation on their Google Calendar + a reminder (not shown on the site)
   experience     String         @default("")
   specialities   String[]       @default([])
   languages      String[]       @default([])

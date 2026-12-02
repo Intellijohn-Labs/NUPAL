@@ -1,9 +1,10 @@
 import "server-only";
+import { after } from "next/server";
 import { db } from "./db";
 import { getSettings } from "./settings";
 import { sendMail } from "./mailer";
 import { dateTimeLabel } from "./time";
-import { calendarEnabled, cancelMeetEvent, createMeetEvent, moveMeetEvent } from "./google-calendar";
+import { calendarEnabled, cancelMeetEvent, createMeetEvent, moveMeetEvent, setGuestReminders } from "./google-calendar";
 
 /*
  * Video consultations: a Google Meet link is created on the clinic calendar as soon as a video booking is
@@ -23,7 +24,8 @@ export async function ensureMeet(bookingId: string) {
     const b = await load(bookingId);
     if (!b || b.type.key !== "video" || b.status !== "CONFIRMED" || b.calendarEventId || !calendarEnabled()) return b?.meetingLink ?? null;
     if (b.meetingLink) return b.meetingLink; // the team already added a link by hand
-    const attendees = [b.email, b.doctor.user?.email].filter((x): x is string => Boolean(x));
+    const doctorEmail = b.doctor.email || b.doctor.user?.email || null;
+    const attendees = [...new Set([b.email, doctorEmail].filter((x): x is string => Boolean(x)))];
     const ev = await createMeetEvent({
       summary: `Video consultation with ${b.doctor.name} – Nupal Ayurveda`,
       description: `Booking #${b.number}\nPatient: ${b.name}, ${b.age}\nConcern: ${b.concern}${b.notes ? `\nNote: ${b.notes}` : ""}\n\nJoin from a phone or computer a couple of minutes early.`,
@@ -33,6 +35,16 @@ export async function ensureMeet(bookingId: string) {
       requestId: `nupal-booking-${b.id}`,
     });
     await db.booking.update({ where: { id: b.id }, data: { meetingLink: ev.meetLink, calendarEventId: ev.eventId } });
+    // the doctor's calendar (same Workspace): email + pop-up 30 minutes before. Google copies the event to the
+    // doctor's calendar 5–15 seconds later, so this runs after the response and retries for about a minute.
+    if (doctorEmail?.endsWith("@nupalremedies.com")) {
+      const job = () => remindDoctor(doctorEmail, ev.eventId, b.number);
+      try {
+        after(job);
+      } catch {
+        void job(); // outside a request (scripts)
+      }
+    }
     return ev.meetLink;
   } catch (e) {
     console.error(`[meet] booking ${bookingId}: ${(e as Error).message}`);
@@ -77,6 +89,21 @@ Join: ${b.meetingLink ?? ""}`,
     location: b.meetingLink ?? "",
   });
   return `https://calendar.google.com/calendar/render?${q}`;
+}
+
+async function remindDoctor(email: string, eventId: string, number: number) {
+  for (let i = 0; i < 8; i++) {
+    await new Promise((r) => setTimeout(r, i === 0 ? 6000 : 8000));
+    try {
+      await setGuestReminders(email, eventId, 30);
+      return;
+    } catch (e) {
+      if (!/not found/i.test((e as Error).message) || i === 7) {
+        console.error(`[meet] doctor reminder for booking #${number}: ${(e as Error).message}`);
+        return;
+      }
+    }
+  }
 }
 
 export type BookingEmailKind = "confirmed" | "rescheduled" | "cancelled";

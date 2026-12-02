@@ -18,6 +18,7 @@ export async function saveDoctor(id: string | null, f: FormData) {
     name,
     slug,
     qualifications: str(f, "qualifications") || "BAMS",
+    email: str(f, "email").toLowerCase() || null,
     experience: str(f, "experience"),
     specialities: list(f, "specialities"),
     languages: list(f, "languages"),

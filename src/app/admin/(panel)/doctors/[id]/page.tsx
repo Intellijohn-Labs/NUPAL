@@ -36,6 +36,11 @@ export default async function DoctorEdit({ params, searchParams }: { params: Pro
               <div><label htmlFor="q" className="a-label">Qualifications</label><input id="q" name="qualifications" defaultValue={d?.qualifications ?? "BAMS"} className="a-input" /></div>
               <div><label htmlFor="e" className="a-label">Experience</label><input id="e" name="experience" defaultValue={d?.experience} placeholder="e.g. 15 years" className="a-input" /></div>
             </div>
+            <div>
+              <label htmlFor="em" className="a-label">Doctor’s email (private)</label>
+              <input id="em" name="email" type="email" defaultValue={d?.email ?? ""} placeholder="name@nupalremedies.com" className="a-input" />
+              <p className="a-help">Each video consultation is added to this Google Calendar, with an email and pop-up reminder 30 minutes before. Use a nupalremedies.com address. Not shown on the website.</p>
+            </div>
             <div><label htmlFor="sp" className="a-label">Specialities</label><input id="sp" name="specialities" defaultValue={d?.specialities.join(", ")} placeholder="Liver care, Women’s health" className="a-input" /><p className="a-help">Separate with commas.</p></div>
             <div><label htmlFor="la" className="a-label">Languages</label><input id="la" name="languages" defaultValue={d?.languages.join(", ")} placeholder="Malayalam, English" className="a-input" /></div>
             <div><label htmlFor="bio" className="a-label">Short introduction</label><textarea id="bio" name="bio" rows={4} defaultValue={d?.bio} className="a-textarea" /></div>

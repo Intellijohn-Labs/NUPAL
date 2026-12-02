@@ -13,7 +13,7 @@ const SCOPE = "https://www.googleapis.com/auth/calendar.events";
 const API = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
 
 type Key = { client_email: string; private_key: string };
-let cached: { token: string; exp: number } | null = null;
+const cached = new Map<string, { token: string; exp: number }>(); // per calendar user
 
 function key(): Key | null {
   const raw = process.env.GOOGLE_CALENDAR_KEY?.trim();
@@ -30,16 +30,17 @@ function key(): Key | null {
 export const calendarEnabled = () => key() !== null;
 const calendarUser = () => process.env.GOOGLE_CALENDAR_USER?.trim() || "info@nupalremedies.com";
 
-/** Access token acting as the calendar user (cached until a minute before it expires). */
-async function accessToken() {
-  if (cached && cached.exp > Date.now() + 60_000) return cached.token;
+/** Access token acting as a Workspace user (default: the clinic calendar), cached until a minute before it expires. */
+async function accessToken(user = calendarUser()) {
+  const hit = cached.get(user);
+  if (hit && hit.exp > Date.now() + 60_000) return hit.token;
   const k = key();
   if (!k) throw new Error("Google Calendar is not configured.");
   const now = Math.floor(Date.now() / 1000);
   const assertion = await new SignJWT({ scope: SCOPE })
     .setProtectedHeader({ alg: "RS256", typ: "JWT" })
     .setIssuer(k.client_email)
-    .setSubject(calendarUser())
+    .setSubject(user)
     .setAudience("https://oauth2.googleapis.com/token")
     .setIssuedAt(now)
     .setExpirationTime(now + 3600)
@@ -52,14 +53,14 @@ async function accessToken() {
   });
   const j = (await res.json()) as { access_token?: string; expires_in?: number; error_description?: string; error?: string };
   if (!j.access_token) throw new Error(`Google sign-in failed: ${j.error_description || j.error || res.status}`);
-  cached = { token: j.access_token, exp: Date.now() + (j.expires_in ?? 3600) * 1000 };
-  return cached.token;
+  cached.set(user, { token: j.access_token, exp: Date.now() + (j.expires_in ?? 3600) * 1000 });
+  return j.access_token;
 }
 
-async function call<T>(url: string, init: { method: string; body?: unknown }): Promise<T> {
+async function call<T>(url: string, init: { method: string; body?: unknown; as?: string }): Promise<T> {
   const res = await fetch(url, {
     method: init.method,
-    headers: { Authorization: `Bearer ${await accessToken()}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${await accessToken(init.as)}`, "Content-Type": "application/json" },
     body: init.body ? JSON.stringify(init.body) : undefined,
     cache: "no-store",
   });
@@ -109,4 +110,16 @@ export async function moveMeetEvent(eventId: string, start: Date, durationMin: n
 /** Removes the event (no Google email; we send our own). */
 export async function cancelMeetEvent(eventId: string) {
   await call(`${API}/${encodeURIComponent(eventId)}?sendUpdates=none`, { method: "DELETE" });
+}
+
+/**
+ * Sets reminders on one guest's own copy of the event (a nupalremedies.com user, e.g. the doctor):
+ * an email and a pop-up the given minutes before. The event appears in their calendar automatically.
+ */
+export async function setGuestReminders(guestEmail: string, eventId: string, minutes = 30) {
+  await call(`${API}/${encodeURIComponent(eventId)}?sendUpdates=none`, {
+    method: "PATCH",
+    as: guestEmail,
+    body: { reminders: { useDefault: false, overrides: [{ method: "email", minutes }, { method: "popup", minutes }] } },
+  });
 }
