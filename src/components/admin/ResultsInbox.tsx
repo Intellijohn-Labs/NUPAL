@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { uploadFiles, type UploadState } from "@/lib/upload-client";
+import { ConfirmToast } from "./ui";
 import { autoPair, createResult, deleteUploads, registerUploads, updateInboxItem, type ExistingResult } from "@/app/admin/(panel)/results/actions";
 
 type Up = { id: string; url: string; filename: string; patientId: string; role: string };
@@ -11,6 +12,7 @@ export function ResultsInbox({ uploads, existingIds }: { uploads: Up[]; existing
   const taken = new Set(existingIds);
   const router = useRouter();
   const [sel, setSel] = useState<string[]>([]);
+  const [askDelete, setAskDelete] = useState(false);
   const [progress, setProgress] = useState<UploadState[]>([]);
   const [drag, setDrag] = useState(false);
   const [pending, start] = useTransition();
@@ -95,17 +97,25 @@ export function ResultsInbox({ uploads, existingIds }: { uploads: Up[]; existing
             <button className="a-btn-ghost" onClick={() => setSel([])}>Clear selection</button>
             <button
               className="a-btn-danger"
-              onClick={() => {
-                if (!confirm(`Delete ${sel.length} photo(s)?`)) return;
-                start(async () => {
-                  await deleteUploads(sel);
-                  setSel([]);
-                  router.refresh();
-                });
-              }}
+              onClick={() => setAskDelete(true)}
             >
               Delete
             </button>
+            {askDelete && (
+              <ConfirmToast
+                message={`Delete ${sel.length} photo${sel.length === 1 ? "" : "s"}? This can’t be undone.`}
+                confirmLabel="Delete"
+                onCancel={() => setAskDelete(false)}
+                onConfirm={() => {
+                  setAskDelete(false);
+                  start(async () => {
+                    await deleteUploads(sel);
+                    setSel([]);
+                    router.refresh();
+                  });
+                }}
+              />
+            )}
           </>
         )}
       </div>
