@@ -134,6 +134,19 @@ export default async function ConcernPage({ params }: { params: P }) {
         </ul>
       </nav>
 
+      {concern.slug === "hair-care" && (
+        <div className="container-x pt-10">
+          <Link href="/alopecia" className="flex flex-col items-start gap-3 rounded-2xl bg-forest p-6 text-cream transition-opacity hover:opacity-95 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+            <span>
+              <span className="block text-xs font-semibold uppercase tracking-[.16em] text-[#E7C88F]">Hair loss or alopecia?</span>
+              <span className="mt-1 block font-display text-2xl text-white">See our Ayurvedic alopecia treatment</span>
+              <span className="mt-1 block text-[15px] text-[#c9d4c8]">Every type treated, real before-and-after results, and video consultations with our doctors.</span>
+            </span>
+            <span className="btn shrink-0 bg-white text-forest">Learn more →</span>
+          </Link>
+        </div>
+      )}
+
       {/* Products */}
       <section id="products" aria-labelledby="products-h" className="container-x scroll-mt-48 py-16 sm:py-20">
         <Heading id="products-h" eyebrow="Ayurvedic medicines" title={`Products for ${lower}`} />

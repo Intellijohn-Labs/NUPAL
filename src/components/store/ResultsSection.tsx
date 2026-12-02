@@ -27,11 +27,17 @@ export async function ResultsSection({ joinAbove = false, joinBelow = false }: {
           </p>
           <h2 id="results-h" className="mt-1 font-sans text-lg font-normal text-muted">hair regrowth results</h2>
           {s.resultsHook && <p className="mt-4 font-display text-[clamp(21px,2.2vw,26px)] leading-snug">{s.resultsHook}</p>}
-          <Link href="/results" className="btn-primary mt-6 hidden lg:inline-flex">See all results →</Link>
+          <div className="mt-6 hidden flex-wrap gap-3 lg:flex">
+            <Link href="/results" className="btn-primary">See all results →</Link>
+            <Link href="/alopecia" className="btn-outline">Alopecia treatment</Link>
+          </div>
         </Reveal>
         <ResultsGallery items={items} layout="home" />
         <div className="flex flex-col items-start gap-3 lg:col-span-2">
-          <Link href="/results" className="btn-primary lg:hidden">See all results →</Link>
+          <div className="flex flex-wrap gap-3 lg:hidden">
+            <Link href="/results" className="btn-primary">See all results →</Link>
+            <Link href="/alopecia" className="btn-outline">Alopecia treatment</Link>
+          </div>
           <p className="text-xs text-muted">Results may vary from person to person.</p>
         </div>
       </div>

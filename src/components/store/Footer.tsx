@@ -66,6 +66,7 @@ export function Footer({ pages, settings, socials }: Props) {
           <ul className="grid gap-2 text-[15px] text-[#c9d4c8]">
             <li><Link href="/our-story" className="hover:text-white">Our Story</Link></li>
             <li><Link href="/quality-research" className="hover:text-white">Quality &amp; Research</Link></li>
+            <li><Link href="/alopecia" className="hover:text-white">Alopecia Treatment</Link></li>
             <li><Link href="/stories" className="hover:text-white">Customer Experiences</Link></li>
             <li><Link href="/reviews" className="hover:text-white">Customer Reviews</Link></li>
             <li><Link href="/consult" className="hover:text-white">Consultation</Link></li>

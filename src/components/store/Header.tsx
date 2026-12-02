@@ -75,6 +75,7 @@ export function Header({ concerns }: { concerns: Concern[]; types?: string[] }) 
               <svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true" className={`transition-transform ${panel === "concerns" ? "rotate-180" : ""}`}><path d="M1 3l4 4 4-4z" /></svg>
             </button>
             <Link href="/#bestsellers" className={navLink}>Bestsellers</Link>
+            <Link href="/alopecia" className={`${navLink} hidden xl:inline-flex`}>Alopecia Care</Link>
           </nav>
         </div>
 
@@ -120,7 +121,10 @@ export function Header({ concerns }: { concerns: Concern[]; types?: string[] }) 
                 <Link key={c.slug} href={`/concern/${c.slug}`} className="py-2 text-[15px] hover:text-brick">{c.name}</Link>
               ))}
             </div>
-            <Link href="/concerns" className="mt-4 inline-block text-sm font-semibold text-brick hover:underline">Explore all health concerns →</Link>
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Link href="/concerns" className="inline-block text-sm font-semibold text-brick hover:underline">Explore all health concerns →</Link>
+              <Link href="/alopecia" className="inline-block text-sm font-semibold text-forest hover:underline">Alopecia treatment (hair loss) →</Link>
+            </div>
           </div>
         </div>
       )}
@@ -174,6 +178,7 @@ export function Header({ concerns }: { concerns: Concern[]; types?: string[] }) 
               </div>
             </details>
             <Link href="/#bestsellers" className="block border-b border-line py-3.5">Bestsellers</Link>
+            <Link href="/alopecia" className="block border-b border-line py-3.5">Alopecia Care</Link>
             <Link href="/consult" className="flex items-center gap-2 border-b border-line py-3.5 font-semibold text-forest">
               <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-[#3E8E4A] shadow-[0_0_0_3px_#DCEFDB]" />
               Consult a Doctor
