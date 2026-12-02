@@ -263,6 +263,7 @@ model Booking {
   status        BookingStatus    @default(CONFIRMED)
   paymentStatus PaymentStatus    @default(PENDING)
   meetingLink   String?
+  calendarEventId String? // Google Calendar event holding the Meet link (video consultations)
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 

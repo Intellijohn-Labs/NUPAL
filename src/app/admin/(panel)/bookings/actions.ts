@@ -8,6 +8,7 @@ import { hhmmToMin } from "@/lib/format";
 import { str } from "@/lib/form";
 import { notify } from "@/lib/notify";
 import { dateTimeLabel, istToUtc } from "@/lib/time";
+import { cancelMeet, ensureMeet, moveMeet, sendBookingEmail } from "@/lib/booking-meet";
 
 async function guard(id: string) {
   const user = await requireArea("bookings");
@@ -19,13 +20,26 @@ async function guard(id: string) {
 export async function setBookingStatus(id: string, status: BookingStatus) {
   const b = await guard(id);
   await db.booking.update({ where: { id }, data: { status } });
-  if (status === "CANCELLED") await notify({ kind: "booking.cancelled", number: b.number, phone: b.phone, email: b.email, text: "Your consultation has been cancelled." });
+  if (status === "CANCELLED" && b.status !== "CANCELLED") {
+    await notify({ kind: "booking.cancelled", number: b.number, phone: b.phone, email: b.email, text: "Your consultation has been cancelled." });
+    await cancelMeet(id);
+    await sendBookingEmail(id, "cancelled");
+  }
+  if (status === "CONFIRMED" && b.status !== "CONFIRMED") {
+    await ensureMeet(id);
+    await sendBookingEmail(id, "confirmed");
+  }
   revalidatePath("/admin/bookings");
 }
 
 export async function setBookingPayment(id: string, paymentStatus: PaymentStatus) {
   const b = await guard(id);
-  await db.booking.update({ where: { id }, data: { paymentStatus, ...(paymentStatus === "PAID" && b.status === "PENDING_PAYMENT" ? { status: "CONFIRMED" } : {}) } });
+  const confirming = paymentStatus === "PAID" && b.status === "PENDING_PAYMENT";
+  await db.booking.update({ where: { id }, data: { paymentStatus, ...(confirming ? { status: "CONFIRMED" } : {}) } });
+  if (confirming) {
+    await ensureMeet(id); // video: the Meet link is made once the fee is paid
+    await sendBookingEmail(id, "confirmed");
+  }
   revalidatePath("/admin/bookings");
 }
 
@@ -37,6 +51,9 @@ export async function rescheduleBooking(id: string, f: FormData) {
   const startsAt = istToUtc(date, hhmmToMin(time));
   await db.booking.update({ where: { id }, data: { startsAt, status: b.status === "CANCELLED" ? "CONFIRMED" : b.status } });
   await notify({ kind: "booking.rescheduled", number: b.number, phone: b.phone, email: b.email, text: `Your consultation is moved to ${dateTimeLabel(startsAt)}.` });
+  if (b.status === "CANCELLED") await ensureMeet(id);
+  else await moveMeet(id);
+  await sendBookingEmail(id, "rescheduled");
   revalidatePath("/admin/bookings");
 }
 

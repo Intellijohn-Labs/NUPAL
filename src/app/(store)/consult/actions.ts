@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import { getSlots } from "@/lib/slots";
 import { dateTimeLabel, istToUtc, todayIST } from "@/lib/time";
 import { notify } from "@/lib/notify";
+import { after } from "next/server";
+import { ensureMeet, sendBookingEmail } from "@/lib/booking-meet";
 
 const schema = z.object({
   typeId: z.string().min(1),
@@ -21,7 +23,7 @@ const schema = z.object({
 
 export type BookingInput = z.infer<typeof schema>;
 export type BookingResult =
-  | { ok: true; number: number; doctor: string; type: string; when: string; fee: number | null; status: string }
+  | { ok: true; number: number; doctor: string; type: string; when: string; fee: number | null; status: string; email: string | null; meetLink: string | null }
   | { ok: false; error: string };
 
 export async function createBooking(input: BookingInput): Promise<BookingResult> {
@@ -32,6 +34,7 @@ export async function createBooking(input: BookingInput): Promise<BookingResult>
 
   const type = await db.consultationType.findUnique({ where: { id: d.typeId } });
   if (!type || !type.active) return { ok: false, error: "This consultation type is not available. Please choose another." };
+  if (type.key === "video" && !d.email) return { ok: false, error: "Enter your email: we send the video call link there." };
 
   const slots = await getSlots(d.date, d.typeId, d.doctorId);
   const slot = slots.find((s) => s.min === d.min);
@@ -65,5 +68,8 @@ export async function createBooking(input: BookingInput): Promise<BookingResult>
     email: booking.email,
     text: `${type.name} with ${doctor.name} on ${when}`,
   });
-  return { ok: true, number: booking.number, doctor: doctor.name, type: type.name, when, fee: type.fee, status: booking.status };
+  // Video: create the Google Meet link now (a second or two) so the patient sees it straight away.
+  const meetLink = booking.status === "CONFIRMED" ? await ensureMeet(booking.id) : null;
+  after(() => sendBookingEmail(booking.id, "confirmed"));
+  return { ok: true, number: booking.number, doctor: doctor.name, type: type.name, when, fee: type.fee, status: booking.status, email: booking.email, meetLink };
 }

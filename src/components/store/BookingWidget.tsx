@@ -228,8 +228,9 @@ export function BookingWidget({ doctors, types, initialConcern = "" }: { doctors
               </select>
             </div>
             <div className="col-span-2 flex flex-col gap-1.5">
-              <label htmlFor="b-email" className="label">Email <span className="font-normal text-muted">(optional)</span></label>
-              <input id="b-email" name="email" type="email" autoComplete="email" className="field" />
+              <label htmlFor="b-email" className="label">Email{type?.key === "video" ? "" : <span className="font-normal text-muted"> (optional)</span>}</label>
+              <input id="b-email" name="email" type="email" autoComplete="email" required={type?.key === "video"} className="field" />
+              {type?.key === "video" && <p className="text-[13px] text-muted">We email your Google Meet video call link here.</p>}
             </div>
             <div className="col-span-2 flex flex-col gap-1.5">
               <label htmlFor="b-notes" className="label">Anything the doctor should know? <span className="font-normal text-muted">(optional)</span></label>
@@ -258,7 +259,16 @@ export function BookingWidget({ doctors, types, initialConcern = "" }: { doctors
                   Consultation fee {done.fee ? inr(done.fee) : ""}. Our team will send you a payment link on WhatsApp to confirm your slot.
                 </p>
               ) : (
-                <p className="mt-2 text-sage-dark">We’ll send the confirmation and a reminder on WhatsApp before your slot.</p>
+                <p className="mt-2 text-sage-dark">
+                  {done.meetLink
+                    ? `Your Google Meet link is below${done.email ? ` and in your email (${done.email})` : ""}.`
+                    : done.email
+                      ? `We’ve emailed the details to ${done.email}.`
+                      : "Our team will contact you on WhatsApp before your slot."}
+                </p>
+              )}
+              {done.meetLink && (
+                <a href={done.meetLink} target="_blank" rel="noopener noreferrer" className="btn-primary mt-3 inline-flex">Join Google Meet</a>
               )}
             </div>
             <div className="flex flex-wrap justify-center gap-3">
