@@ -31,7 +31,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
 
   return (
     <div className="min-h-screen bg-[#f3f6f4] font-sans text-[#15241b] lg:flex">
-      <Sidebar items={[...items]} userName={user.name} roleLabel={ROLE_LABELS[user.role]} logout={logout} />
+      <Sidebar items={[...items]} userName={user.name} userEmail={user.email} roleLabel={ROLE_LABELS[user.role]} logout={logout} />
       <div className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">{children}</div>
     </div>
   );
