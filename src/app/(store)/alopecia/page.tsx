@@ -310,9 +310,10 @@ export default async function AlopeciaPage() {
               <H2 id="prod-h">Hair Care Formulations</H2>
               <p className="mx-auto mt-3 max-w-[60ch] leading-7 text-[#4b5a50]">Your doctor will tell you which medicines suit you. Shop them here any time.</p>
             </Reveal>
-            <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {/* a full row of 4 uses the grid; fewer products are centred instead of sitting on the left */}
+            <ul className={products.length >= 4 ? "mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4" : "mt-10 flex flex-wrap justify-center gap-4"}>
               {products.map((p) => (
-                <li key={p.id}><ProductCard p={toCard(p)} /></li>
+                <li key={p.id} className={products.length >= 4 ? "" : "w-[calc(50%-8px)] sm:w-[240px] lg:w-[260px]"}><ProductCard p={toCard(p)} /></li>
               ))}
             </ul>
             <div className="mt-8 text-center">
