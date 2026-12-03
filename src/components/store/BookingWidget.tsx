@@ -5,6 +5,8 @@ import { useEffect, useState, useTransition } from "react";
 import { createBooking, type BookingResult } from "@/app/(store)/consult/actions";
 import { inr, minToLabel } from "@/lib/format";
 import { dateLabel } from "@/lib/time";
+import { CONCERN_EVENT, CONSULT_CONCERNS, consultConcernLabel } from "@/lib/consult";
+import { DoctorPhoto } from "./DoctorPhoto";
 
 /** Sends the browser to PayU's payment page with the signed fields from the server. */
 function goToPayu(p: { action: string; fields: Record<string, string> }) {
@@ -22,7 +24,7 @@ function goToPayu(p: { action: string; fields: Record<string, string> }) {
   f.submit();
 }
 
-type Doctor = { id: string; name: string };
+type Doctor = { id: string; name: string; photo?: string | null; qualifications?: string };
 type CType = { id: string; key: string; name: string; description: string; durationMin: number; fee: number | null };
 
 const ICONS: Record<string, string> = {
@@ -30,13 +32,28 @@ const ICONS: Record<string, string> = {
   phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",
   clinic: "M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6",
 };
-const CONCERNS = ["Liver health", "Digestion & acidity", "Heart health", "Diabetes care", "Women’s health", "Hair", "Skin", "Cough & breathing", "Piles", "Joint pain", "Weight", "Other"];
+const CONCERNS: string[] = [...CONSULT_CONCERNS.map((c) => c.label), "Other"];
+const STEPS = ["Doctor", "Date and time", "Details and payment", "Meet link"];
 
 export function BookingWidget({ doctors, types, initialConcern = "" }: { doctors: Doctor[]; types: CType[]; initialConcern?: string }) {
-  const concernOptions = initialConcern && !CONCERNS.includes(initialConcern) ? [initialConcern, ...CONCERNS] : CONCERNS;
+  const [concern, setConcern] = useState(initialConcern ? consultConcernLabel(initialConcern) : "");
+  // a concern from the address (e.g. Liver Health from its concern page) that isn't in the short list gets its own chip
+  const [concernOptions, setConcernOptions] = useState(() => (concern && !CONCERNS.includes(concern) ? [concern, ...CONCERNS] : CONCERNS));
   const [step, setStep] = useState(1);
   const [doctorId, setDoctorId] = useState<string>("any");
-  const [typeId, setTypeId] = useState<string>("");
+  const [typeId, setTypeId] = useState<string>(types.length === 1 ? types[0].id : "");
+
+  // the "Tell us your concern" chips further down the page set the concern here
+  useEffect(() => {
+    const on = (e: Event) => {
+      const c = String((e as CustomEvent<string>).detail ?? "");
+      if (!c) return;
+      setConcern(c);
+      setConcernOptions((o) => (o.includes(c) ? o : [c, ...o]));
+    };
+    window.addEventListener(CONCERN_EVENT, on);
+    return () => window.removeEventListener(CONCERN_EVENT, on);
+  }, []);
   const [dates, setDates] = useState<{ date: string; open: boolean }[]>([]);
   const [date, setDate] = useState<string>("");
   const [slots, setSlots] = useState<number[] | null>(null);
@@ -78,8 +95,8 @@ export function BookingWidget({ doctors, types, initialConcern = "" }: { doctors
         min: min ?? -1,
         name: get("name"),
         phone: get("phone").replace(/\D/g, "").slice(-10),
-        age: Number(get("age")),
-        concern: get("concern"),
+        age: get("age").trim() ? Number(get("age")) : null,
+        concern,
         email: get("email"),
         notes: get("notes"),
       });
@@ -93,65 +110,141 @@ export function BookingWidget({ doctors, types, initialConcern = "" }: { doctors
     });
   }
 
-  const titles = ["", types.length === 1 ? "Choose your doctor" : "How would you like to consult?", "Pick a date and time", "Your details", "You’re booked"];
-  const progress = step === 4 ? 100 : step * 30;
+  const titles = ["", "Choose your doctor", "Pick a date and time", "Your details", "You’re booked"];
+  const single = types.length === 1 ? types[0] : null;
   const morning = (slots ?? []).filter((m) => m < 14 * 60);
   const evening = (slots ?? []).filter((m) => m >= 14 * 60);
   const feeText = (fee: number | null) => (fee == null ? "Fee confirmed on booking" : fee === 0 ? "Free" : inr(fee));
 
   return (
-    <section aria-label="Book a consultation" className="overflow-hidden rounded-3xl bg-white shadow-[0_30px_60px_-36px_rgba(35,64,46,.55)] lg:sticky lg:top-28">
-      <div className="flex flex-col gap-3 border-b border-line px-5 pb-4 pt-5 sm:px-6">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl sm:text-2xl">{titles[step]}</h2>
-          <span className="text-sm text-muted">{step < 4 ? `Step ${step} of 3` : "Done"}</span>
-        </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-sand">
-          <div className="h-full rounded-full bg-sage transition-[width] duration-500" style={{ width: `${progress}%` }} />
-        </div>
+    <section aria-label="Book a consultation" className="overflow-hidden rounded-3xl bg-white shadow-[0_30px_60px_-36px_rgba(35,64,46,.55)]">
+      {single && (
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-[#174D36] px-5 py-3 text-[13.5px] text-[#d6e2d6] sm:px-7">
+          <span className="font-semibold text-white">{single.name}</span>
+          <span aria-hidden="true" className="text-white/30">|</span>
+          <span>{single.durationMin} minutes</span>
+          {single.key === "video" && (
+            <>
+              <span aria-hidden="true" className="text-white/30">|</span>
+              <span>Google Meet link by email</span>
+            </>
+          )}
+          <span className="ml-auto font-display text-lg text-[#E7C88F]">{feeText(single.fee)}</span>
+        </p>
+      )}
+      <div className="flex flex-col gap-4 border-b border-line px-5 pb-5 pt-5 sm:px-7">
+        <ol aria-label="Booking steps" className="flex items-center">
+          {STEPS.map((label, i) => {
+            const n = i + 1;
+            const state = n < step || step === 4 ? "done" : n === step ? "now" : "next";
+            return (
+              <li key={label} className="flex flex-1 items-center last:flex-none" aria-current={state === "now" ? "step" : undefined}>
+                <span
+                  title={label}
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
+                    state === "next" ? "border-[1.5px] border-line text-muted" : state === "now" ? "bg-[#174D36] text-white" : "bg-[#84B641] text-white"
+                  }`}
+                >
+                  {state === "done" ? "✓" : n}
+                  <span className="sr-only"> {label}</span>
+                </span>
+                {n < STEPS.length && <span aria-hidden="true" className={`mx-2 h-[2px] flex-1 rounded ${n < step || step === 4 ? "bg-[#84B641]" : "bg-line"}`} />}
+              </li>
+            );
+          })}
+        </ol>
+        <h2 className="text-xl text-[#174D36] sm:text-2xl">{titles[step]}</h2>
       </div>
 
-      <div className="p-5 sm:p-6">
+      <div className="p-5 sm:p-7">
         {step === 1 && (
-          <div className="fade-in flex flex-col gap-4">
-            {doctors.length > 1 && (
-              <div role="radiogroup" aria-label="Doctor" className="flex flex-wrap gap-2">
-                {[{ id: "any", name: "First available" }, ...doctors].map((d) => (
+          <div className="fade-in flex flex-col gap-6">
+            <div role="radiogroup" aria-label="Doctor" className="grid gap-3 sm:grid-cols-3">
+              {[{ id: "any", name: "First available", photo: null, qualifications: "" } as Doctor, ...doctors].map((d) => {
+                const on = doctorId === d.id;
+                return (
                   <button
                     key={d.id}
                     type="button"
                     role="radio"
-                    aria-checked={doctorId === d.id}
+                    aria-checked={on}
                     onClick={() => setDoctorId(d.id)}
-                    className={`h-10 rounded-full border px-4 text-sm ${doctorId === d.id ? "border-sage bg-sage text-white" : "border-line"}`}
+                    className={`relative flex items-center gap-3 rounded-2xl border-[1.5px] p-3 text-left transition-colors sm:flex-col sm:p-4 sm:text-center ${
+                      on ? "border-[#174D36] bg-[#EEF5EC]" : "border-line hover:border-sage"
+                    }`}
                   >
-                    {d.name}
+                    {d.id === "any" ? (
+                      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#E8F0E4]">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2A6A4B" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M12 7v5l3 2" />
+                        </svg>
+                      </span>
+                    ) : (
+                      <DoctorPhoto src={d.photo ?? null} name={d.name} size={64} />
+                    )}
+                    <span>
+                      <span className="block font-semibold text-[#1D2A22]">{d.name}</span>
+                      <span className="text-[13px] text-muted">{d.id === "any" ? "We pick the next open time" : d.qualifications || "BAMS"}</span>
+                    </span>
+                    {on && (
+                      <span aria-hidden="true" className="absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#174D36] text-[11px] text-white">✓</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {!single && (
+              <div role="radiogroup" aria-label="Type of consultation" className="flex flex-col gap-2">
+                {types.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={typeId === t.id}
+                    onClick={() => setTypeId(t.id)}
+                    className={`flex items-center gap-4 rounded-2xl border-[1.5px] p-4 text-left transition-colors ${typeId === t.id ? "border-[#174D36] bg-[#EEF5EC]" : "border-line hover:border-sage"}`}
+                  >
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-mist">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3E5A42" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+                        <path d={ICONS[t.key] ?? ICONS.video} />
+                      </svg>
+                    </span>
+                    <span className="flex-1">
+                      <span className="block text-[17px] font-medium">{t.name}</span>
+                      <span className="text-sm text-muted">{t.durationMin} min{t.description ? ` · ${t.description}` : ""}</span>
+                    </span>
+                    <span className="text-right text-sm font-medium text-sage-dark">{feeText(t.fee)}</span>
                   </button>
                 ))}
               </div>
             )}
-            {types.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => {
-                  setTypeId(t.id);
-                  setStep(2);
-                }}
-                className="flex items-center gap-4 rounded-2xl border-[1.5px] border-line p-4 text-left transition-colors hover:border-sage"
-              >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-mist">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3E5A42" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
-                    <path d={ICONS[t.key] ?? ICONS.video} />
-                  </svg>
-                </span>
-                <span className="flex-1">
-                  <span className="block text-[17px] font-medium">{t.name}</span>
-                  <span className="text-sm text-muted">{t.durationMin} min{t.description ? ` · ${t.description}` : ""}</span>
-                </span>
-                <span className="text-right text-sm font-medium text-sage-dark">{feeText(t.fee)}</span>
-              </button>
-            ))}
+
+            <fieldset>
+              <legend className="font-medium text-[#1D2A22]">
+                What is your concern? <span className="text-sm font-normal text-muted">(optional, helps the doctor prepare)</span>
+              </legend>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {concernOptions.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    aria-pressed={concern === c}
+                    onClick={() => setConcern(concern === c ? "" : c)}
+                    className={`min-h-[40px] rounded-full border px-4 text-[13.5px] font-medium transition-colors ${
+                      concern === c ? "border-[#174D36] bg-[#174D36] text-white" : "border-[#d9d4c4] bg-white text-[#174D36] hover:border-[#397C42]"
+                    }`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <button type="button" className="btn-primary w-full sm:w-auto sm:self-start sm:px-10" disabled={!typeId} onClick={() => setStep(2)}>
+              Continue
+            </button>
           </div>
         )}
 
@@ -225,6 +318,7 @@ export function BookingWidget({ doctors, types, initialConcern = "" }: { doctors
             <p className="col-span-2 rounded-xl bg-mist px-4 py-3 text-sm">
               {type?.name} · {dateLabel(date)} · {min != null ? minToLabel(min) : ""} ·{" "}
               {doctorId === "any" ? "First available doctor" : doctors.find((d) => d.id === doctorId)?.name}
+              {concern ? ` · ${concern}` : ""}
             </p>
             <div className="col-span-2 flex flex-col gap-1.5">
               <label htmlFor="b-name" className="label">Full name</label>
@@ -237,21 +331,14 @@ export function BookingWidget({ doctors, types, initialConcern = "" }: { doctors
                 <input id="b-phone" name="phone" required inputMode="numeric" autoComplete="tel-national" className="min-w-0 flex-1 px-3 outline-none" />
               </div>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="b-age" className="label">Age</label>
-              <input id="b-age" name="age" required inputMode="numeric" className="field" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="b-concern" className="label">Main concern</label>
-              <select id="b-concern" name="concern" required defaultValue={initialConcern} className="field">
-                <option value="" disabled>Choose one</option>
-                {concernOptions.map((c) => <option key={c}>{c}</option>)}
-              </select>
-            </div>
             <div className="col-span-2 flex flex-col gap-1.5">
               <label htmlFor="b-email" className="label">Email{type?.key === "video" ? "" : <span className="font-normal text-muted"> (optional)</span>}</label>
               <input id="b-email" name="email" type="email" autoComplete="email" required={type?.key === "video"} className="field" />
               {type?.key === "video" && <p className="text-[13px] text-muted">We email your Google Meet video call link here.</p>}
+            </div>
+            <div className="col-span-2 flex flex-col gap-1.5 sm:col-span-1">
+              <label htmlFor="b-age" className="label">Age <span className="font-normal text-muted">(optional)</span></label>
+              <input id="b-age" name="age" inputMode="numeric" maxLength={3} className="field" />
             </div>
             <div className="col-span-2 flex flex-col gap-1.5">
               <label htmlFor="b-notes" className="label">Anything the doctor should know? <span className="font-normal text-muted">(optional)</span></label>

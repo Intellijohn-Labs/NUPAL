@@ -19,8 +19,8 @@ const schema = z.object({
   min: z.number().int().min(0).max(1439),
   name: z.string().trim().min(2, "Enter your full name."),
   phone: z.string().trim().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit WhatsApp number."),
-  age: z.number({ invalid_type_error: "Enter your age." }).int().min(0, "Enter your age.").max(120, "Enter your age."),
-  concern: z.string().trim().min(2, "Choose your main health concern."),
+  age: z.number({ invalid_type_error: "Enter your age as a number, or leave it empty." }).int().min(0, "Enter a valid age, or leave it empty.").max(120, "Enter a valid age, or leave it empty.").nullable().optional(),
+  concern: z.string().trim().max(60).optional(), // optional chip in step 1
   email: z.string().trim().email("Enter a valid email, or leave it empty.").optional().or(z.literal("")),
   notes: z.string().trim().max(500).optional(),
 });
@@ -59,8 +59,8 @@ export async function createBooking(input: BookingInput): Promise<BookingResult>
       durationMin: type.durationMin,
       name: d.name,
       phone: d.phone,
-      age: d.age,
-      concern: d.concern,
+      age: d.age ?? null,
+      concern: d.concern || "",
       email: d.email || null,
       notes: d.notes || null,
       fee: type.fee,

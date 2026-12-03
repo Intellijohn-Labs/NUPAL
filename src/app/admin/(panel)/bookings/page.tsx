@@ -63,7 +63,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: SP 
               <summary className="grid cursor-pointer gap-2 sm:grid-cols-[180px_1fr_160px_150px] sm:items-center">
                 <span className="font-semibold">{dateTimeLabel(b.startsAt)}</span>
                 <span>
-                  <span className="font-semibold">{b.name}</span>, {b.age} · {b.concern}
+                  <span className="font-semibold">{b.name}</span>{b.age != null ? `, ${b.age}` : ""} · {b.concern || "No concern given"}
                   <span className="block text-sm text-[#56685d]">{b.type.name} · {b.doctor.name} · #{b.number}</span>
                 </span>
                 <a href={`https://wa.me/91${b.phone}`} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-[#2e6b47]">+91 {b.phone}</a>

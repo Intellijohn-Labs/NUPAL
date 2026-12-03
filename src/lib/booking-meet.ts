@@ -28,7 +28,7 @@ export async function ensureMeet(bookingId: string) {
     const attendees = [...new Set([b.email, doctorEmail].filter((x): x is string => Boolean(x)))];
     const ev = await createMeetEvent({
       summary: `Video consultation with ${b.doctor.name} – Nupal Ayurveda`,
-      description: `Booking #${b.number}\nPatient: ${b.name}, ${b.age}\nConcern: ${b.concern}${b.notes ? `\nNote: ${b.notes}` : ""}\n\nJoin from a phone or computer a couple of minutes early.`,
+      description: `Booking #${b.number}\nPatient: ${b.name}${b.age != null ? `, ${b.age}` : ""}\nConcern: ${b.concern || "Not given"}${b.notes ? `\nNote: ${b.notes}` : ""}\n\nJoin from a phone or computer a couple of minutes early.`,
       start: b.startsAt,
       durationMin: b.durationMin,
       attendees,
@@ -159,7 +159,7 @@ export async function sendBookingEmail(bookingId: string, kind: BookingEmailKind
 <tr><td style="padding:0 0 16px;font-size:15px;line-height:23px;color:${C.ink}">${intro}</td></tr>
 ${how ? `<tr><td style="padding:0 0 18px"><table role="presentation" width="100%" style="background:${C.cream};border-radius:10px"><tr><td style="padding:14px 16px;font-size:14px;line-height:22px;color:${C.ink}">${how}</td></tr></table></td></tr>` : ""}
 ${button ? `<tr><td style="padding:0 0 22px"><a href="${esc(button.href)}" style="display:inline-block;background:${C.forest};color:#ffffff;text-decoration:none;font-size:15px;font-weight:bold;padding:12px 22px;border-radius:999px">${button.label}</a></td></tr>` : ""}
-<tr><td style="padding:0 0 22px;font-size:14px;line-height:21px;color:${C.muted}">Booking <b style="color:${C.ink}">#${b.number}</b> · ${esc(b.name)} · Concern: ${esc(b.concern)}</td></tr>
+<tr><td style="padding:0 0 22px;font-size:14px;line-height:21px;color:${C.muted}">Booking <b style="color:${C.ink}">#${b.number}</b> · ${esc(b.name)} · Concern: ${esc(b.concern || "Not given")}</td></tr>
 </table></td></tr>
 <tr><td style="padding:16px 28px 22px;border-top:1px solid ${C.line};font-size:12px;line-height:19px;color:${C.muted}">Need to change the time? Reply to this email${contact ? ` or contact us: ${contact}` : "."}<br><a href="${SITE()}/consult" style="color:${C.sage}">Book another consultation</a></td></tr>
 </table></td></tr></table></body></html>`;

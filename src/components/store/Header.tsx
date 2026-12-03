@@ -76,7 +76,7 @@ export function Header({ concerns }: { concerns: Concern[]; types?: string[] }) 
             </button>
             <Link href="/consult" className={`${navLink} flex items-center gap-2 font-semibold text-forest`}>
               <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-[#3E8E4A] shadow-[0_0_0_3px_#DCEFDB]" />
-              <span>Consult a Doctor</span>
+              <span>Consult Our Doctor</span>
             </Link>
           </nav>
         </div>
@@ -176,7 +176,7 @@ export function Header({ concerns }: { concerns: Concern[]; types?: string[] }) 
             </details>
             <Link href="/consult" className="flex items-center gap-2 border-b border-line py-3.5 font-semibold text-forest">
               <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-[#3E8E4A] shadow-[0_0_0_3px_#DCEFDB]" />
-              Consult a Doctor
+              Consult Our Doctor
             </Link>
             <Link href="/our-story" className="block py-3.5">Our Story</Link>
             <Link href="/quality-research" className="block border-b border-line py-3.5">Quality &amp; Research</Link>

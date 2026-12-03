@@ -376,7 +376,7 @@ export default async function SuccessStoriesPage({ searchParams }: { searchParam
             <div className="relative rounded-2xl border border-white/25 bg-white/5 p-6 text-center">
               <p className="font-display text-xl text-white">Talk to a doctor</p>
               <p className="mt-2 text-sm text-[#c9d4c8]">Share your concern and get a personalised plan.</p>
-              <Link href="/consult" className="btn mt-4 w-full justify-center bg-white text-[#174D36] hover:bg-cream">Consult a Doctor</Link>
+              <Link href="/consult" className="btn mt-4 w-full justify-center bg-white text-[#174D36] hover:bg-cream">Consult Our Doctor</Link>
               {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-[#c9d4c8] underline">or message us on WhatsApp</a>}
             </div>
           </div>

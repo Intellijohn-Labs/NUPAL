@@ -257,7 +257,7 @@ model Booking {
   durationMin     Int
   name            String
   phone           String
-  age             Int
+  age             Int? // optional since the Consult Our Doctor redesign (Dec 2026)
   concern         String
   email           String?
   notes           String?
