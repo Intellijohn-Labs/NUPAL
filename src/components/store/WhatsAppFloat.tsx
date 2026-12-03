@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { waDigits as toWaDigits } from "@/lib/whatsapp";
 
 export function WhatsAppFloat({ number }: { number: string }) {
-  const digits = number.replace(/\D/g, "");
+  const digits = toWaDigits(number);
   return (
     <div className="fixed bottom-6 right-6 z-50 hidden flex-col items-end gap-3 lg:flex">
       <Link

@@ -19,7 +19,7 @@ export default async function EditPage({ params, searchParams }: { params: Promi
   return (
     <>
       <PageHeader title={page?.title ?? "New page"}>
-        {page && <Link href={`/${page.slug}`} target="_blank" className="a-btn-ghost">View page ↗</Link>}
+        {page && <Link href={page.slug === "alopecia" ? "/success-stories#reviews" : `/${page.slug}`} target="_blank" className="a-btn-ghost">View page ↗</Link>}
         {page && (
           <form action={deletePage.bind(null, page.id)}>
             <ConfirmButton message={`Delete “${page.title}”?`}>Delete</ConfirmButton>
@@ -27,6 +27,11 @@ export default async function EditPage({ params, searchParams }: { params: Promi
         )}
       </PageHeader>
       <Flash show={!!saved}>Saved. The page is updated on the website.</Flash>
+      {page?.slug === "alopecia" && (
+        <p className="mb-4 rounded-xl bg-[#fff4dc] px-4 py-3 text-sm text-[#6b4f12]">
+          This page is no longer shown on its own (visitors are sent to Success Stories). Its <b>patient quotes</b> (testimonials section) and <b>news article</b> section still appear on the Success Stories page, so edit them here. Don’t delete this page, or they’ll disappear.
+        </p>
+      )}
       <PageForm page={page} />
 
       {page && (

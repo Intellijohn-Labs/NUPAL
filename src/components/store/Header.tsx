@@ -63,19 +63,21 @@ export function Header({ concerns }: { concerns: Concern[]; types?: string[] }) 
       <div className="grid h-16 grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6 lg:h-[76px] lg:px-8 xl:px-12">
         {/* left: menu button (phones) / first half of the menu (desktop) */}
         <div className="flex items-center">
-          <button type="button" aria-label={panel === "menu" ? "Close menu" : "Open menu"} aria-expanded={panel === "menu"} aria-controls="site-menu" onClick={() => toggle("menu")} className={`${icon} -ml-2.5 lg:hidden`}>
+          <button type="button" aria-label={panel === "menu" ? "Close menu" : "Open menu"} aria-expanded={panel === "menu"} aria-controls="site-menu" onClick={() => toggle("menu")} className={`${icon} -ml-2.5 min-[1120px]:hidden`}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
               <path d={panel === "menu" ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} />
             </svg>
           </button>
-          <nav aria-label="Shop" className="hidden items-center gap-6 lg:flex xl:gap-9">
+          <nav aria-label="Shop" className="hidden items-center gap-6 min-[1120px]:flex xl:gap-9">
             <Link href="/shop" className={navLink}>Shop All</Link>
             <button type="button" aria-expanded={panel === "concerns"} aria-controls="concern-menu" onClick={() => toggle("concerns")} className={`${navLink} flex items-center gap-1.5 ${panel === "concerns" ? "after:scale-x-100" : ""}`}>
               Shop by Concern
               <svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true" className={`transition-transform ${panel === "concerns" ? "rotate-180" : ""}`}><path d="M1 3l4 4 4-4z" /></svg>
             </button>
-            <Link href="/#bestsellers" className={navLink}>Bestsellers</Link>
-            <Link href="/alopecia" className={`${navLink} hidden xl:inline-flex`}>Alopecia Care</Link>
+            <Link href="/consult" className={`${navLink} flex items-center gap-2 font-semibold text-forest`}>
+              <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-[#3E8E4A] shadow-[0_0_0_3px_#DCEFDB]" />
+              <span>Consult a Doctor</span>
+            </Link>
           </nav>
         </div>
 
@@ -84,14 +86,10 @@ export function Header({ concerns }: { concerns: Concern[]; types?: string[] }) 
 
         {/* right: rest of the menu (desktop), lens and bag */}
         <div className="flex items-center justify-end gap-1">
-          <nav aria-label="More" className="mr-1 hidden items-center gap-3 lg:flex xl:mr-3 xl:gap-6 2xl:mr-5 2xl:gap-9">
-            <Link href="/consult" className={`${navLink} flex items-center gap-2 font-semibold text-forest`}>
-              <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-[#3E8E4A] shadow-[0_0_0_3px_#DCEFDB]" />
-              <span className="min-[1400px]:hidden">Consult</span>
-              <span className="hidden min-[1400px]:inline">Consult a Doctor</span>
-            </Link>
+          <nav aria-label="More" className="mr-1 hidden items-center gap-3 min-[1120px]:flex xl:mr-3 xl:gap-6 2xl:mr-5 2xl:gap-9">
             <Link href="/our-story" className={navLink}>Our Story</Link>
             <Link href="/quality-research" className={navLink}>Quality &amp; Research</Link>
+            <Link href="/success-stories" className={navLink}>Success Stories</Link>
           </nav>
           <button type="button" aria-label="Search" aria-expanded={panel === "search"} aria-controls="site-search-panel" onClick={() => toggle("search")} className={`${icon} ${panel === "search" ? "bg-[#F4F1E8]" : ""}`}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
@@ -113,7 +111,7 @@ export function Header({ concerns }: { concerns: Concern[]; types?: string[] }) 
 
       {/* Shop by Concern (desktop) */}
       {panel === "concerns" && (
-        <div id="concern-menu" className={`${sheet} hidden lg:block`}>
+        <div id="concern-menu" className={`${sheet} hidden min-[1120px]:block`}>
           <div className="container-x py-7">
             <p className="text-xs font-semibold uppercase tracking-[.14em] text-muted">Shop by health concern</p>
             <div className="mt-3 grid max-w-[900px] grid-cols-4 gap-x-8 gap-y-1">
@@ -123,7 +121,6 @@ export function Header({ concerns }: { concerns: Concern[]; types?: string[] }) 
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
               <Link href="/concerns" className="inline-block text-sm font-semibold text-brick hover:underline">Explore all health concerns →</Link>
-              <Link href="/alopecia" className="inline-block text-sm font-semibold text-forest hover:underline">Alopecia treatment (hair loss) →</Link>
             </div>
           </div>
         </div>
@@ -162,7 +159,7 @@ export function Header({ concerns }: { concerns: Concern[]; types?: string[] }) 
 
       {/* Phone menu */}
       {panel === "menu" && (
-        <nav id="site-menu" aria-label="Main" className={`${sheet} max-h-[calc(100svh-120px)] overflow-y-auto lg:hidden`}>
+        <nav id="site-menu" aria-label="Main" className={`${sheet} max-h-[calc(100svh-120px)] overflow-y-auto min-[1120px]:hidden`}>
           <div className="container-x pb-4 pt-1 text-[14px] font-medium uppercase tracking-[.06em]">
             <Link href="/shop" className="block border-b border-line py-3.5">Shop All</Link>
             <details className="group border-b border-line">
@@ -177,14 +174,13 @@ export function Header({ concerns }: { concerns: Concern[]; types?: string[] }) 
                 <Link href="/concerns" className="block py-2.5 pl-3 font-semibold text-brick">Explore all health concerns →</Link>
               </div>
             </details>
-            <Link href="/#bestsellers" className="block border-b border-line py-3.5">Bestsellers</Link>
-            <Link href="/alopecia" className="block border-b border-line py-3.5">Alopecia Care</Link>
             <Link href="/consult" className="flex items-center gap-2 border-b border-line py-3.5 font-semibold text-forest">
               <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-[#3E8E4A] shadow-[0_0_0_3px_#DCEFDB]" />
               Consult a Doctor
             </Link>
             <Link href="/our-story" className="block py-3.5">Our Story</Link>
-            <Link href="/quality-research" className="block py-3.5">Quality &amp; Research</Link>
+            <Link href="/quality-research" className="block border-b border-line py-3.5">Quality &amp; Research</Link>
+            <Link href="/success-stories" className="block py-3.5">Success Stories</Link>
           </div>
         </nav>
       )}

@@ -7,14 +7,16 @@ import { ProductCard } from "@/components/store/ProductCard";
 
 export const metadata: Metadata = { title: "All products" };
 
-type SP = Promise<{ q?: string; type?: string; brand?: string }>;
+type SP = Promise<{ q?: string; type?: string; brand?: string; best?: string }>;
 
 export default async function ShopPage({ searchParams }: { searchParams: SP }) {
-  const { q, type, brand } = await searchParams;
+  const { q, type, brand, best: bestQ } = await searchParams;
+  const best = bestQ === "1";
   const where: Prisma.ProductWhereInput = {
     isActive: true,
     ...(type ? { type } : {}),
     ...(brand ? { brand } : {}),
+    ...(best ? { isBestseller: true } : {}),
     ...(q
       ? {
           OR: [
@@ -29,14 +31,15 @@ export default async function ShopPage({ searchParams }: { searchParams: SP }) {
     db.product.findMany({ where, include: cardInclude, orderBy: [{ isBestseller: "desc" }, { name: "asc" }] }),
     productTypes(),
   ]);
-  const heading = q ? `Results for “${q}”` : brand ? brand : type ? type : "All products";
+  const heading = q ? `Results for “${q}”` : best ? "Bestsellers" : brand ? brand : type ? type : "All products";
 
   return (
     <div className="container-x py-10 sm:py-14">
       <h1 className="text-[clamp(30px,3.6vw,44px)]">{heading}</h1>
       <p className="mt-1 text-muted">{products.length} {products.length === 1 ? "product" : "products"}</p>
       <div className="no-scrollbar my-6 flex gap-2 overflow-x-auto">
-        <Link href="/shop" className={`chip shrink-0 ${!type && !brand && !q ? "border-sage bg-mist" : "border-line"}`}>All</Link>
+        <Link href="/shop" className={`chip shrink-0 ${!type && !brand && !q && !best ? "border-sage bg-mist" : "border-line"}`}>All</Link>
+        <Link href="/shop?best=1" className={`chip shrink-0 ${best ? "border-sage bg-mist" : "border-line"}`}>★ Bestsellers</Link>
         {types.map((t) => (
           <Link key={t} href={`/shop?type=${encodeURIComponent(t)}`} className={`chip shrink-0 ${type === t ? "border-sage bg-mist" : "border-line"}`}>
             {t}

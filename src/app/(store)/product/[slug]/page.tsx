@@ -15,6 +15,7 @@ import { ProductTabs } from "@/components/store/ProductTabs";
 import { ProductReviews } from "@/components/store/ProductReviews";
 import { QuickAdd } from "@/components/store/QuickAdd";
 import { Stars } from "@/components/store/Stars";
+import { waDigits as toWaDigits } from "@/lib/whatsapp";
 
 /**
  * Product page, laid out like the Dr Vaidya's reference the client chose:
@@ -111,7 +112,7 @@ export default async function ProductPage({ params, searchParams }: { params: P;
   const otherConcerns = allConcerns.filter((c) => !concernIds.includes(c.id)).slice(0, 6);
   const chips = p.benefits.slice(0, 3);
   const ingredients = p.ingredients ? ingredientList(p.ingredients) : [];
-  const waDigits = settings.whatsappNumber.replace(/\D/g, "");
+  const waDigits = toWaDigits(settings.whatsappNumber);
 
   const tabs = [
     (p.description || p.benefits.length > 0) && {

@@ -30,7 +30,7 @@ export async function ProductReviews({ productId, productName, slug, avg, count,
     <section id="reviews" className="mt-16 scroll-mt-28" aria-labelledby="reviews-h">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <h2 id="reviews-h" className="text-[clamp(26px,3vw,36px)]">Customer reviews</h2>
-        {count > 0 && <Link href="/reviews" className="text-sm font-medium text-sage hover:underline">Reviews of all products</Link>}
+        {count > 0 && <Link href="/success-stories#reviews" className="text-sm font-medium text-sage hover:underline">All customer reviews</Link>}
       </div>
       <div className="grid items-start gap-10 lg:grid-cols-[320px_1fr]">
         <div className="flex flex-col gap-4">

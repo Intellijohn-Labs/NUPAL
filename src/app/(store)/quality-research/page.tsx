@@ -11,6 +11,7 @@ import { CertStrip, type Cert } from "@/components/store/CertStrip";
 import { StoryBanner, Arch } from "@/components/store/StoryBanner";
 import { UnitVideo } from "@/components/store/UnitVideo";
 import { parseVideo } from "@/lib/video";
+import { waDigits as toWaDigits } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
   title: "Quality & Research",
@@ -164,7 +165,7 @@ export default async function QualityResearchPage() {
   const certImages = (accreditations?.blocks.find((b) => b.type === "gallery")?.data as GalleryData | undefined)?.images ?? [];
   const certs: Cert[] = CERT_PICKS.map(([re, label]) => ({ label, src: certImages.find((u) => re.test(u.split("/").pop() ?? "")) ?? "" })).filter((c) => c.src);
 
-  const wa = settings.whatsappNumber.replace(/\D/g, "");
+  const wa = toWaDigits(settings.whatsappNumber);
   const enquiryHref = wa
     ? `https://wa.me/${wa}?text=${encodeURIComponent("Hello Nupal, I would like to enquire about your testing and research services.")}`
     : settings.email

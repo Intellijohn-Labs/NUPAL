@@ -6,9 +6,10 @@ import { requireArea } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { str } from "@/lib/form";
 import { recomputeRating } from "@/lib/reviews";
+import { deleteStoredFile } from "@/lib/storage";
 
-async function done(productId: string) {
-  await recomputeRating(productId);
+async function done(productId: string | null) {
+  if (productId) await recomputeRating(productId); // stories without a product have no product rating
   revalidatePath("/admin/reviews");
   revalidatePath("/", "layout");
 }
@@ -34,5 +35,6 @@ export async function saveReply(id: string, f: FormData) {
 export async function deleteReview(id: string) {
   await requireArea("reviews");
   const r = await db.review.delete({ where: { id } });
+  if (r.photoUrl) await deleteStoredFile(r.photoUrl); // photo shared with a story
   await done(r.productId);
 }

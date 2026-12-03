@@ -11,7 +11,14 @@ const nextConfig: NextConfig = {
   eslint: { ignoreDuringBuilds: true },
   // The About page is now "Our Story" (team direction, Nov 2026). Old links keep working.
   async redirects() {
-    return [{ source: "/about-us", destination: "/our-story", permanent: true }];
+    return [
+      { source: "/about-us", destination: "/our-story", permanent: true },
+      { source: "/alopecia", destination: "/success-stories?concern=hair-care#results", permanent: true },
+      // Success Stories (Dec 2026) replaces Customer Experiences, Customer Reviews and Real Results
+      { source: "/stories", destination: "/success-stories#stories", permanent: true },
+      { source: "/reviews", destination: "/success-stories#reviews", permanent: true },
+      { source: "/results", destination: "/success-stories#results", permanent: true },
+    ];
   },
   experimental: {
     serverActions: { bodySizeLimit: "8mb" },

@@ -11,7 +11,7 @@ import { deleteStoredFile } from "@/lib/storage";
 const done = () => {
   revalidatePath("/admin/results");
   revalidatePath("/");
-  revalidatePath("/results");
+  revalidatePath("/success-stories");
 };
 
 /** Saves freshly uploaded photo URLs into the inbox, guessing patient ID and before/after from file names. */

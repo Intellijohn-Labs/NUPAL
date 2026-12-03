@@ -6,9 +6,9 @@ import { Reveal } from "./Reveal";
 import { TornEdge } from "./TornEdge";
 
 export async function HomeReviews() {
-  let reviews = await db.review.findMany({ where: { status: "APPROVED", featured: true }, include: { product: true }, orderBy: { createdAt: "desc" }, take: 6 });
+  let reviews = await db.review.findMany({ where: { status: "APPROVED", featured: true }, include: { product: true, concern: true }, orderBy: { createdAt: "desc" }, take: 6 });
   if (!reviews.length)
-    reviews = await db.review.findMany({ where: { status: "APPROVED", rating: { gte: 4 } }, include: { product: true }, orderBy: { createdAt: "desc" }, take: 6 });
+    reviews = await db.review.findMany({ where: { status: "APPROVED", rating: { gte: 4 } }, include: { product: true, concern: true }, orderBy: { createdAt: "desc" }, take: 6 });
   if (!reviews.length) return null;
   const all = await db.review.aggregate({ where: { status: "APPROVED" }, _avg: { rating: true }, _count: true });
 
@@ -33,7 +33,7 @@ export async function HomeReviews() {
         ))}
       </div>
       <div className="mt-10 text-center">
-        <Link href="/reviews" className="btn-outline">Read all reviews</Link>
+        <Link href="/success-stories#reviews" className="btn-outline">Read all reviews</Link>
       </div>
       </div>
     </section>

@@ -11,7 +11,11 @@ export type ReviewData = {
   reply: string | null;
   verified: boolean;
   createdAt: Date;
-  product?: { name: string; slug: string };
+  // isActive / active false: switched off in admin, so show the name without a link (its page would be a 404)
+  product?: { name: string; slug: string; isActive?: boolean } | null;
+  concern?: { name: string; slug: string; active?: boolean } | null;
+  photoUrl?: string | null;
+  videoUrl?: string | null;
 };
 
 export function ReviewCard({ r, clamp = false }: { r: ReviewData; clamp?: boolean }) {
@@ -27,10 +31,35 @@ export function ReviewCard({ r, clamp = false }: { r: ReviewData; clamp?: boolea
         {r.place ? `, ${r.place}` : ""} · {r.createdAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
         {r.verified && <span className="ml-2 font-semibold text-[#2e7d4f]">✓ Verified buyer</span>}
       </p>
-      {r.product && (
-        <Link href={`/product/${r.product.slug}#reviews`} className="mt-1 text-sm font-medium text-sage hover:underline">
-          {r.product.name}
-        </Link>
+      {r.product ? (
+        r.product.isActive === false ? (
+          <span className="mt-1 text-sm font-medium text-sage">{r.product.name}</span>
+        ) : (
+          <Link href={`/product/${r.product.slug}#reviews`} className="mt-1 text-sm font-medium text-sage hover:underline">
+            {r.product.name}
+          </Link>
+        )
+      ) : r.concern ? (
+        r.concern.active === false ? (
+          <span className="mt-1 text-sm font-medium text-sage">{r.concern.name}</span>
+        ) : (
+          <Link href={`/concern/${r.concern.slug}`} className="mt-1 text-sm font-medium text-sage hover:underline">
+            {r.concern.name}
+          </Link>
+        )
+      ) : null}
+      {(r.photoUrl || r.videoUrl) && (
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          {r.photoUrl && (
+            <a href={r.photoUrl} target="_blank" rel="noopener noreferrer" aria-label={`Photo shared by ${r.name}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={r.photoUrl} alt={`Shared by ${r.name}`} loading="lazy" className="h-20 w-20 rounded-xl object-cover" />
+            </a>
+          )}
+          {r.videoUrl && (
+            <a href={r.videoUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-sage underline">Watch their video ↗</a>
+          )}
+        </div>
       )}
       {r.reply && (
         <div className="mt-3 rounded-xl bg-mist p-3 text-[15px]">

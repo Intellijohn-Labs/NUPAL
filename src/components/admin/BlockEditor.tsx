@@ -133,7 +133,7 @@ function HeroFields({ d }: { d: HeroData }) {
           The founder photo and the Vaidyavachaspathy badge are edited in the Founder section.
         </p>
         <div>
-          <p className="a-label">Banner photo (Alopecia page)</p>
+          <p className="a-label">Banner photo</p>
           <ImageField name="image" folder="pages" maxSide={1600} multiple={false} existing={d.image ? [d.image] : []} help="Shown inside the arch on the right. An upright (portrait) photo fits best; it is trimmed to the arch shape. Leave empty for the drawn picture. Our Story uses the Founder photo instead." />
         </div>
       </div>

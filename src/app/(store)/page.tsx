@@ -10,6 +10,7 @@ import { ResultsSection } from "@/components/store/ResultsSection";
 import { HeritageBand, type Heritage } from "@/components/store/HeritageBand";
 import { DnaThread } from "@/components/store/ScrollFx";
 import { ConsultBand } from "@/components/store/ConsultBand";
+import { waDigits as toWaDigits } from "@/lib/whatsapp";
 
 export default async function HomePage() {
   const [banners, concerns, products, doctors, types, settings] = await Promise.all([
@@ -37,7 +38,7 @@ export default async function HomePage() {
   const resultsJoinConsult = hasResults && hasConsult;
   const bestJoinResults = hasResults && products.length > 0;
   const collections = (Array.isArray(settings.homeCollections) ? settings.homeCollections : []) as Collection[];
-  const waDigits = settings.whatsappNumber.replace(/\D/g, "");
+  const waDigits = toWaDigits(settings.whatsappNumber);
   const heritage = (settings.heritage && typeof settings.heritage === "object" && !Array.isArray(settings.heritage) ? settings.heritage : {}) as Heritage;
 
   return (

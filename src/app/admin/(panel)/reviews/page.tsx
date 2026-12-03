@@ -32,7 +32,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
       : {}),
   };
   const [reviews, total, counts] = await Promise.all([
-    db.review.findMany({ where, include: { product: true }, orderBy: { createdAt: "desc" }, skip: (page - 1) * PER_PAGE, take: PER_PAGE }),
+    db.review.findMany({ where, include: { product: true, concern: true }, orderBy: { createdAt: "desc" }, skip: (page - 1) * PER_PAGE, take: PER_PAGE }),
     db.review.count({ where }),
     db.review.groupBy({ by: ["status"], _count: true }),
   ]);
@@ -81,8 +81,20 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
                 <p className="mt-1 whitespace-pre-line leading-6">{r.body}</p>
                 <p className="mt-2 text-sm text-[#56685d]">
                   {r.name}{r.place ? `, ${r.place}` : ""}{r.phone ? ` · ${r.phone}` : ""} · {r.createdAt.toLocaleDateString("en-IN")} ·{" "}
-                  <Link href={`/product/${r.product.slug}#reviews`} target="_blank" className="font-medium text-[#2e6b47]">{r.product.name}</Link>
+                  {r.product ? (
+                    <Link href={`/product/${r.product.slug}#reviews`} target="_blank" className="font-medium text-[#2e6b47]">{r.product.name}</Link>
+                  ) : (
+                    <span className="font-medium text-[#2e6b47]">{r.concern ? `${r.concern.name} (story)` : "Success story"}</span>
+                  )}
                 </p>
+                {(r.photoUrl || r.videoUrl || !r.productId) && (
+                  <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {r.photoUrl && <a href={r.photoUrl} target="_blank" rel="noopener noreferrer"><img src={r.photoUrl} alt="Shared photo" className="h-16 w-16 rounded-lg object-cover" /></a>}
+                    {r.videoUrl && <a href={r.videoUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-[#2e6b47] underline">Video link ↗</a>}
+                    {!r.productId && <Pill tone={r.consent ? "green" : "red"}>{r.consent ? "Agreed to be shown" : "No consent"}</Pill>}
+                  </div>
+                )}
               </div>
               <div className="flex flex-wrap gap-2">
                 {r.status !== "APPROVED" && <form action={setReviewStatus.bind(null, r.id, "APPROVED")}><button className="a-btn">Approve</button></form>}

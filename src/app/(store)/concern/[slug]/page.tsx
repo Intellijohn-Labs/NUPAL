@@ -136,13 +136,13 @@ export default async function ConcernPage({ params }: { params: P }) {
 
       {concern.slug === "hair-care" && (
         <div className="container-x pt-10">
-          <Link href="/alopecia" className="flex flex-col items-start gap-3 rounded-2xl bg-forest p-6 text-cream transition-opacity hover:opacity-95 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <Link href="/success-stories?concern=hair-care#results" className="flex flex-col items-start gap-3 rounded-2xl bg-forest p-6 text-cream transition-opacity hover:opacity-95 sm:flex-row sm:items-center sm:justify-between sm:p-7">
             <span>
               <span className="block text-xs font-semibold uppercase tracking-[.16em] text-[#E7C88F]">Hair loss or alopecia?</span>
-              <span className="mt-1 block font-display text-2xl text-white">See our Ayurvedic alopecia treatment</span>
-              <span className="mt-1 block text-[15px] text-[#c9d4c8]">Every type treated, real before-and-after results, and video consultations with our doctors.</span>
+              <span className="mt-1 block font-display text-2xl text-white">See real hair regrowth results</span>
+              <span className="mt-1 block text-[15px] text-[#c9d4c8]">Before-and-after photos and stories from our alopecia patients.</span>
             </span>
-            <span className="btn shrink-0 bg-white text-forest">Learn more →</span>
+            <span className="btn shrink-0 bg-white text-forest">See their stories →</span>
           </Link>
         </div>
       )}
@@ -171,7 +171,7 @@ export default async function ConcernPage({ params }: { params: P }) {
               id="results-h"
               eyebrow="Real results"
               title="Before and after"
-              action={<Link href="/results" className="font-medium text-sage hover:underline">See all results →</Link>}
+              action={<Link href={`/success-stories?concern=${concern.slug}#results`} className="font-medium text-sage hover:underline">See all results →</Link>}
             />
             <ResultsGallery items={results} step={6} />
             <p className="mt-6 text-xs text-muted">Results may vary from person to person.</p>
@@ -196,7 +196,7 @@ export default async function ConcernPage({ params }: { params: P }) {
             id="reviews-h"
             eyebrow={reviewAgg ? `${(reviewAgg._avg.rating ?? 0).toFixed(1)} average · ${reviewAgg._count} reviews` : "Reviews"}
             title={`What customers say about our ${lower} products`}
-            action={<Link href="/reviews" className="font-medium text-sage hover:underline">Read all reviews →</Link>}
+            action={<Link href={`/success-stories?concern=${concern.slug}#reviews`} className="font-medium text-sage hover:underline">Read all reviews →</Link>}
           />
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {reviews.map((r, i) => (

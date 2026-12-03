@@ -8,7 +8,7 @@ import { TornEdge } from "./TornEdge";
 export async function CustomerStories() {
   const [video, reviews] = await Promise.all([
     db.testimonial.findFirst({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }] }),
-    db.review.findMany({ where: { status: "APPROVED" }, orderBy: [{ featured: "desc" }, { createdAt: "desc" }], take: 3, include: { product: { select: { name: true } } } }),
+    db.review.findMany({ where: { status: "APPROVED" }, orderBy: [{ featured: "desc" }, { createdAt: "desc" }], take: 3, include: { product: { select: { name: true } }, concern: { select: { name: true } } } }),
   ]);
   if (!video && !reviews.length) return null;
   return (
@@ -35,14 +35,15 @@ export async function CustomerStories() {
                     <figcaption className="text-[13px] text-muted">
                       {r.name}
                       {r.place ? `, ${r.place}` : ""}
+                      {(r.product ?? r.concern) && <span> · {(r.product ?? r.concern)!.name}</span>}
                       {r.verified && <span className="font-semibold text-[#2F6B2F]"> · Verified buyer</span>}
                     </figcaption>
                   </figure>
                 </Reveal>
               ))}
               <div className="flex flex-wrap gap-x-6 gap-y-2">
-                <Link href="/reviews" className="font-semibold text-brick underline-offset-4 hover:underline">Read more reviews →</Link>
-                {video && <Link href="/stories" className="font-semibold text-brick underline-offset-4 hover:underline">More customer stories →</Link>}
+                <Link href="/success-stories#reviews" className="font-semibold text-brick underline-offset-4 hover:underline">Read more reviews →</Link>
+                {video && <Link href="/success-stories#stories" className="font-semibold text-brick underline-offset-4 hover:underline">More customer stories →</Link>}
               </div>
             </div>
           )}

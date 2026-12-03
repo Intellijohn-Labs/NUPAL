@@ -13,6 +13,7 @@ import { FinalCta } from "@/components/store/FinalCta";
 import { CertStrip, type Cert } from "@/components/store/CertStrip";
 import { PersonModal } from "@/components/store/PersonModal";
 import { StoryBanner, Arch, Leaf } from "@/components/store/StoryBanner";
+import { waDigits as toWaDigits } from "@/lib/whatsapp";
 
 /**
  * Our Story (the old About page), built to the team's "Our Story Page Direction" (Nov 2026, v3):
@@ -130,12 +131,13 @@ const CERT_PICKS: [RegExp, string][] = [
 ];
 
 export default async function OurStoryPage() {
-  const [page, accreditations, products, doctors, settings] = await Promise.all([
+  const [page, accreditations, products, doctors, settings, csr] = await Promise.all([
     db.page.findUnique({ where: { slug: "about-us" }, include: { blocks: { orderBy: { sortOrder: "asc" } } } }),
     db.page.findUnique({ where: { slug: "accreditations" }, include: { blocks: true } }),
     db.product.findMany({ where: { isActive: true }, include: cardInclude, orderBy: [{ isBestseller: "desc" }, { sortOrder: "asc" }, { name: "asc" }], take: 4 }),
     db.doctor.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
     getSettings(),
+    db.page.findFirst({ where: { slug: "csr", published: true }, select: { id: true } }),
   ]);
 
   const blocks = page?.blocks ?? [];
@@ -187,7 +189,7 @@ export default async function OurStoryPage() {
   const certImages = (accreditations?.blocks.find((b) => b.type === "gallery")?.data as GalleryData | undefined)?.images ?? [];
   const certs: Cert[] = CERT_PICKS.map(([re, label]) => ({ label, src: certImages.find((u) => re.test(u.split("/").pop() ?? "")) ?? "" })).filter((c) => c.src);
 
-  const waDigits = settings.whatsappNumber.replace(/\D/g, "");
+  const waDigits = toWaDigits(settings.whatsappNumber);
   const waHref = waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent("Hello NUPAL, I would like some guidance from your Ayurvedic doctors.")}` : "/consult";
 
   return (
@@ -592,16 +594,19 @@ export default async function OurStoryPage() {
               </ul>
             </>
           )}
-          <Reveal className={logos.length ? "mt-8" : ""}>
-            <div className="flex flex-col items-start gap-4 rounded-[22px] bg-[#EAF2E7] px-6 py-6 sm:flex-row sm:items-center sm:px-8">
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-[#174D36] shadow-sm"><Icon name="leaf" className="h-6 w-6" /></span>
-              <div className="flex-1">
-                <h3 className="text-[22px] font-semibold leading-tight text-[#174D36]">Giving Back</h3>
-                <p className="mt-1 text-[#5e6862]">Read about the community work Nupal supports.</p>
+          {/* "Giving Back" shows once the CSR page is published (Admin → Pages → CSR) */}
+          {csr && (
+            <Reveal className={logos.length ? "mt-8" : ""}>
+              <div className="flex flex-col items-start gap-4 rounded-[22px] bg-[#EAF2E7] px-6 py-6 sm:flex-row sm:items-center sm:px-8">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-[#174D36] shadow-sm"><Icon name="leaf" className="h-6 w-6" /></span>
+                <div className="flex-1">
+                  <h3 className="text-[22px] font-semibold leading-tight text-[#174D36]">Giving Back</h3>
+                  <p className="mt-1 text-[#5e6862]">Read about the community work Nupal supports.</p>
+                </div>
+                <TextLink href="/csr">Read our CSR story</TextLink>
               </div>
-              <TextLink href="/csr">Read our CSR story</TextLink>
-            </div>
-          </Reveal>
+            </Reveal>
+          )}
         </div>
       </section>
 

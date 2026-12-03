@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Reveal } from "./Reveal";
 
-export type ResultItem = { id: string; patientId: string; beforeUrl: string | null; afterUrl: string | null; imageUrl: string | null };
+export type ResultItem = { id: string; patientId: string; beforeUrl: string | null; afterUrl: string | null; imageUrl: string | null; label?: string };
 
 function Shield() {
   return (
@@ -40,7 +40,7 @@ function Card({ r, onOpen }: { r: ResultItem; onOpen: () => void }) {
       )}
       <span className="flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium text-ink">
         <Shield />
-        Patient ID · {r.patientId}
+        {r.label ? `${r.label} · ` : ""}Patient ID · {r.patientId}
       </span>
     </button>
   );

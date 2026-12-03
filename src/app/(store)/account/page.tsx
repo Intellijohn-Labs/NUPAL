@@ -5,6 +5,7 @@ import { getSettings } from "@/lib/settings";
 import { currentCustomer, googleSignInEnabled } from "@/lib/customer";
 import { inr } from "@/lib/format";
 import { GoogleButton } from "@/components/store/GoogleButton";
+import { waDigits as toWaDigits } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Your account" };
 
@@ -20,7 +21,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     searchParams,
   ]);
   const orders = me ? await db.order.findMany({ where: { customerId: me.id }, orderBy: { createdAt: "desc" }, take: 50, include: { items: { select: { qty: true } } } }) : [];
-  const wa = s.whatsappNumber.replace(/\D/g, "");
+  const wa = toWaDigits(s.whatsappNumber);
   const row = "flex min-h-[56px] items-center justify-between gap-3 border-b border-line px-1 text-[16px] last:border-0";
   return (
     <div className="container-x max-w-[640px] py-10 sm:py-14">
