@@ -7,6 +7,8 @@ import { OfferBar } from "@/components/store/OfferBar";
 import { Footer } from "@/components/store/Footer";
 import { WhatsAppFloat } from "@/components/store/WhatsAppFloat";
 import { MobileBar } from "@/components/store/MobileBar";
+import { Preloader } from "@/components/store/Preloader";
+import { Suspense } from "react";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +28,9 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         Skip to content
       </a>
       <OfferBar messages={settings.offerMessages} />
+      <Suspense fallback={null}>
+        <Preloader />
+      </Suspense>
       <Header concerns={concerns} types={types} />
       <main id="main" className="pb-16">{children}</main>
       <Footer concerns={concerns} pages={pages} settings={settings} socials={socials} />

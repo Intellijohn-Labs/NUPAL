@@ -172,3 +172,17 @@ html, body { overflow-x: clip; }
 @keyframes toastin { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 .toast-in { animation: toastin .22s cubic-bezier(.2,.7,.2,1); }
 @media (prefers-reduced-motion: reduce) { .toast-in { animation: none; } }
+
+/* Store preloader (src/components/store/Preloader.tsx) */
+@keyframes nupal-breathe { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.06); opacity: .85; } }
+@keyframes nupal-ring { 0% { transform: scale(.75); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes nupal-line { 0% { transform: translateX(-110%); } 100% { transform: translateX(320%); } }
+/* if JavaScript never runs, don't leave the page covered */
+@keyframes nupal-failsafe { to { opacity: 0; visibility: hidden; } }
+.nupal-preloader-logo { animation: nupal-breathe 1.8s ease-in-out infinite; }
+.nupal-preloader-ring { animation: nupal-ring 1.8s ease-out infinite; }
+.nupal-preloader-line { animation: nupal-line 1.1s cubic-bezier(.4, 0, .2, 1) infinite; }
+html:not(.js-ready) .nupal-preloader { animation: nupal-failsafe .3s ease 4s forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .nupal-preloader-logo, .nupal-preloader-ring, .nupal-preloader-line { animation: none; }
+}

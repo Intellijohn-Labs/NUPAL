@@ -6,7 +6,7 @@ import { inr } from "@/lib/format";
 import { addDays, dateTimeLabel, istToUtc, todayIST, utcToIst } from "@/lib/time";
 import { minToHHMM } from "@/lib/format";
 import { PageHeader, Pill } from "@/components/admin/PageHeader";
-import { SubmitButton } from "@/components/admin/ui";
+import { ConfirmButton, SubmitButton } from "@/components/admin/ui";
 import { rescheduleBooking, setBookingPayment, setBookingStatus, setMeetingLink } from "./actions";
 
 type SP = Promise<{ view?: string; doctor?: string }>;
@@ -84,7 +84,16 @@ export default async function BookingsPage({ searchParams }: { searchParams: SP 
                     {b.status !== "COMPLETED" && <form action={setBookingStatus.bind(null, b.id, "COMPLETED")}><button className="a-btn-ghost h-9">Mark completed</button></form>}
                     {b.status !== "NO_SHOW" && <form action={setBookingStatus.bind(null, b.id, "NO_SHOW")}><button className="a-btn-ghost h-9">No-show</button></form>}
                     {b.fee && b.paymentStatus !== "PAID" ? <form action={setBookingPayment.bind(null, b.id, "PAID")}><button className="a-btn-ghost h-9">Mark paid</button></form> : null}
-                    {b.status !== "CANCELLED" && <form action={setBookingStatus.bind(null, b.id, "CANCELLED")}><button className="a-btn-danger h-9">Cancel</button></form>}
+                    {b.status !== "CANCELLED" && (
+                      <form action={setBookingStatus.bind(null, b.id, "CANCELLED")}>
+                        <ConfirmButton
+                          className="a-btn-danger h-9"
+                          message={`Cancel booking #${b.number} for ${b.name}? The Meet event is removed and they get a cancellation email${b.paymentStatus === "PAID" && b.fee ? `, and ${inr(b.fee)} is refunded through PayU` : ""}.`}
+                        >
+                          Cancel
+                        </ConfirmButton>
+                      </form>
+                    )}
                   </div>
                   {b.type.key === "video" && (
                     <form action={setMeetingLink.bind(null, b.id)} className="mt-2 flex gap-2">
