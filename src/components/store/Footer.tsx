@@ -81,10 +81,18 @@ export function Footer({ pages, settings, socials }: Props) {
         </div>
       </div>
       <div className="container-x">
-        <p className="border-t border-white/15 pb-6 pt-5 text-xs leading-relaxed text-[#9fb0a4]">
-          © {new Date().getFullYear()} NUPAL Remedies. All rights reserved.
-          {settings.footerLegal ? ` ${settings.footerLegal}` : ""}
-        </p>
+        <div className="border-t border-white/15 pb-6 pt-5 text-xs leading-relaxed text-[#9fb0a4]">
+          <p>
+            © {new Date().getFullYear()} NUPAL Remedies. All rights reserved.
+            {settings.footerLegal ? ` ${settings.footerLegal}` : ""}
+          </p>
+          <p className="mt-4 border-t border-white/10 pt-4 text-center">
+            Developed by{" "}
+            <a href="https://leadsndeals.com" target="_blank" rel="noopener noreferrer" className="font-medium text-[#cfdcd2] underline-offset-2 hover:text-white hover:underline">
+              Leadsndeals Intelligent Automations
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );
