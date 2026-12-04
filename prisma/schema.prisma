@@ -276,6 +276,28 @@ model Booking {
   @@index([doctorId, startsAt])
 }
 
+// ─── Pay for services ───────────────────────────────────────────
+// Payments for anything ordered by phone/email (the old site's "Pay for Services" page), paid through PayU.
+
+model ServicePayment {
+  id            String        @id @default(cuid())
+  number        Int           @unique @default(autoincrement())
+  name          String
+  phone         String
+  email         String
+  amount        Int // rupees
+  purpose       String // what the payment is for
+  reference     String? // invoice / order / bill number the customer was given
+  paymentStatus PaymentStatus @default(PENDING)
+  payuTxnId     String        @unique
+  paymentRef    String? // PayU payment id (mihpayid)
+  paymentMode   String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([createdAt])
+}
+
 // ─── Site content ───────────────────────────────────────────────
 
 model Banner {
