@@ -168,7 +168,7 @@ export default async function OurStoryPage() {
   const logosBlock = block("logos");
   const logos = (data<LogosData>("logos").logos ?? []).filter((l) => l.image || l.name);
 
-  const founderImg = founder.image || intro.image || null; // null → drawn placeholder until a photo is uploaded
+  const founderImg = founder.image || null; // null → drawn placeholder until a photo is uploaded (Story opening's photo has its own spot)
   const founderName = intro.name?.trim() || "Late Sri N. K. Padmanabhan Vaidyar";
   const badge = founder.badge?.trim() || "Vaidyavachaspathy";
   const badgeSub = founder.badgeSub?.trim() || "Ayurveda’s highest title";
@@ -263,6 +263,15 @@ export default async function OurStoryPage() {
               </div>
             </Reveal>
           </div>
+
+          {/* Story opening's wide photo (Admin → Pages & policies → Story opening → Wide photo) */}
+          {intro.image && (
+            <Reveal className="mt-12 lg:mt-16">
+              <div className="relative aspect-[16/10] overflow-hidden rounded-[18px] shadow-[0_24px_48px_-34px_rgba(23,77,54,.7)] sm:aspect-[16/8] lg:aspect-[21/8] lg:rounded-[28px]">
+                <img src={intro.image} alt={introBlock?.title || "Since 1960"} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              </div>
+            </Reveal>
+          )}
         </div>
       </section>
 
