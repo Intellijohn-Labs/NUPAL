@@ -21,7 +21,7 @@ const marcellus = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: { default: "NUPAL Remedies – Ayurvedic medicines from Kochi", template: "%s | NUPAL Remedies" },
+  title: { default: "Nupal Ayurveda – Ayurvedic medicines from Kochi", template: "%s | Nupal Ayurveda" },
   description:
     "Ayurvedic medicines from New Udaya Pharmacy & Ayurvedic Laboratories (NUPAL), Kochi. Shop by health concern or consult our Ayurvedic doctors online.",
   icons: { icon: "/brand/favicon.svg" },

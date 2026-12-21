@@ -22,9 +22,9 @@ export function Collections({ items }: { items: Collection[] }) {
               <svg viewBox="0 0 24 24" aria-hidden="true" className="absolute -right-6 -top-6 w-40 opacity-[.18] transition-transform duration-700 group-hover:rotate-6 sm:w-52" fill={i ? "#A45F12" : "#3E7B2C"}>
                 <path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14z" />
               </svg>
-              <span className="relative max-w-[80%] font-display text-[24px] leading-tight sm:text-[26px]">{c.title}</span>
-              {c.text && <span className="relative mt-1.5 max-w-[80%] leading-6 text-muted">{c.text}</span>}
-              <span className="relative mt-3 font-semibold text-brick">Explore Collection →</span>
+              <span className="relative max-w-[80%] font-display text-[24px] leading-tight">{c.title}</span>
+              {c.text && <span className="relative mt-1.5 max-w-[80%] text-[15px] leading-6 text-muted">{c.text}</span>}
+              <span className="btn-primary relative mt-4 self-start">Shop</span>
             </Link>
           </Reveal>
         ))}

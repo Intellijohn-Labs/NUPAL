@@ -172,7 +172,7 @@ export default async function OurStoryPage() {
   const founderName = intro.name?.trim() || "Late Sri N. K. Padmanabhan Vaidyar";
   const badge = founder.badge?.trim() || "Vaidyavachaspathy";
   const badgeSub = founder.badgeSub?.trim() || "Ayurveda’s highest title";
-  const dnaLine = founder.quote?.trim() || "His knowledge lives on in every NUPAL medicine, like the DNA in a family.";
+  const dnaLine = founder.quote?.trim() || "His knowledge lives on in every Nupal medicine, like the DNA in a family.";
   const [storyLead, ...storyMore] = paras(intro.body);
 
   const vision = duo[0] ?? { title: "Our Vision", text: "To make authentic Ayurveda available to everyone, joining time-tested knowledge with modern technology." };
@@ -232,7 +232,7 @@ export default async function OurStoryPage() {
               <div aria-hidden="true" className="absolute -left-16 top-0 h-full w-24 bg-contain bg-center bg-no-repeat opacity-25" style={{ backgroundImage: "url(/brand/dna-helix.png)" }} />
               <ArchPortrait src={founderImg} alt={founderName} />
               <div className="absolute -bottom-5 -left-4 rounded-2xl bg-white px-5 py-3 shadow-[0_18px_36px_-20px_rgba(23,77,54,.55)]">
-                <p className="font-semibold text-[#174D36]">{intro.role?.trim() ? `${intro.role.trim()}, NUPAL` : "Founder, NUPAL"}</p>
+                <p className="font-semibold text-[#174D36]">{intro.role?.trim() ? `${intro.role.trim()}, Nupal Ayurveda` : "Founder, Nupal Ayurveda"}</p>
                 <p className="text-[13px] text-[#5e6862]">{founderName}</p>
               </div>
             </Reveal>
@@ -299,6 +299,51 @@ export default async function OurStoryPage() {
                 <p className="rounded-2xl bg-white/95 px-5 py-3.5 font-display text-[17px] italic leading-snug text-[#174D36] shadow-[0_18px_36px_-22px_rgba(0,0,0,.5)]">{dnaLine}</p>
               </Reveal>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 04b · Dr Kalam chapter (client corrections, Dec 2026) */}
+      <section aria-labelledby="kalam-h" className="bg-white py-14 sm:py-20">
+        <div className="container-x max-w-[1180px]">
+          <div className="text-center">
+            <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#397C42]">The legacy continues</p>
+            <h2 id="kalam-h" className="mt-2 text-[clamp(28px,3.4vw,44px)] font-semibold leading-tight text-[#174D36]">A day we remember</h2>
+          </div>
+          <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+            <Reveal from="left">
+              <figure>
+                <img src="/brand/kalam-nupal-family.webp" alt="Dr A.P.J. Abdul Kalam with the Nupal family" loading="lazy" className="w-full rounded-3xl object-cover shadow-[0_24px_48px_-32px_rgba(23,77,54,.6)]" />
+                <figcaption className="mt-3 text-center text-[13px] text-[#5c6b61]">Dr A.P.J. Abdul Kalam with the Nupal family</figcaption>
+              </figure>
+            </Reveal>
+            <Reveal from="right">
+              <ol className="relative border-l-2 border-[#D9E5D2] pl-6">
+                {[
+                  ["24 August 2014", "The NKP Vaidyar Ayurvedic Research Foundation is established on our founder’s first anniversary."],
+                  ["13 November 2014", "Dr A.P.J. Abdul Kalam inaugurates its initiatives and presents the first NKP Ayur Samman to Padma Bhushan Dr P.K. Warrier."],
+                  ["Today", "The Ayur Samman, Navaratna Scholarships, Nupal Liver Corps and the Smrithi School continue the work."],
+                ].map(([when, what]) => (
+                  <li key={when} className="relative pb-7 last:pb-0">
+                    <span aria-hidden="true" className="absolute -left-[33px] top-1 h-4 w-4 rounded-full border-[3px] border-white bg-[#84B641] shadow" />
+                    <p className="text-sm font-semibold uppercase tracking-[.1em] text-[#397C42]">{when}</p>
+                    <p className="mt-1 text-[16px] leading-7 text-[#33453a]">{what}</p>
+                  </li>
+                ))}
+              </ol>
+              <ul className="mt-8 grid grid-cols-3 gap-2.5 sm:gap-3">
+                {[
+                  ["/brand/kalam-lamp.webp", "Lighting the lamp at the inauguration"],
+                  ["/brand/kalam-samman.webp", "Our Chairman felicitating Dr Kalam"],
+                  ["/brand/kalam-memento.webp", "A memento for Dr Kalam from the Nupal family"],
+                ].map(([src, cap]) => (
+                  <li key={src}>
+                    <img src={src} alt={cap} loading="lazy" className="aspect-[4/3] w-full rounded-xl object-cover" />
+                    <p className="mt-1.5 text-[12px] leading-snug text-[#5c6b61]">{cap}</p>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
           </div>
         </div>
       </section>

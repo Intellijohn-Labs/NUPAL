@@ -3,8 +3,8 @@ import { db } from "@/lib/db";
 import { ConcernCards } from "@/components/store/ConcernCards";
 
 export const metadata: Metadata = {
-  title: "All health concerns",
-  description: "Find NUPAL Ayurvedic formulations, real results and expert advice for every health concern.",
+  title: "Shop by concern",
+  description: "Find Nupal Ayurveda formulations, real results and expert advice for every health concern.",
 };
 
 export default async function ConcernsPage() {

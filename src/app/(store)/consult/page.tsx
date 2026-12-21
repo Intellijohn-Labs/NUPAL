@@ -135,12 +135,12 @@ export default async function ConsultPage({ searchParams }: { searchParams: Prom
               <span className="text-[#E7C88F]">Our Doctor</span>
             </h1>
             <p className="max-w-[46ch] text-lg leading-8 text-[#d6e2d6]">Get personal advice for your health concern and the right medicines for you, on a video call with our doctors.</p>
-            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <a href="#book" className="btn h-12 justify-center bg-[#E7C88F] px-7 text-[#1b1608] hover:bg-[#f0d7a6]">Book a Video Call</a>
-              {tel ? (
-                <a href={`tel:+${tel}`} className="btn h-12 justify-center border border-white/60 px-7 text-white hover:bg-white/10">Talk to an Expert</a>
-              ) : wa ? (
-                <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="btn h-12 justify-center border border-white/60 px-7 text-white hover:bg-white/10">Talk to an Expert</a>
+            <div className="flex w-full gap-3 sm:w-auto">
+              <a href="#book" className="btn h-12 flex-1 justify-center whitespace-nowrap bg-[#E7C88F] px-5 text-[#1b1608] hover:bg-[#f0d7a6] sm:flex-none sm:px-7">Book a Video Call</a>
+              {wa ? (
+                <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="btn h-12 flex-1 justify-center whitespace-nowrap border border-white/60 px-5 text-white hover:bg-white/10 sm:flex-none sm:px-7">Chat with us</a>
+              ) : tel ? (
+                <a href={`tel:+${tel}`} className="btn h-12 flex-1 justify-center whitespace-nowrap border border-white/60 px-5 text-white hover:bg-white/10 sm:flex-none sm:px-7">Call us</a>
               ) : null}
             </div>
             <ul className="mt-2 grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:gap-3">
@@ -163,7 +163,7 @@ export default async function ConsultPage({ searchParams }: { searchParams: Prom
       {/* 02 · Book your consultation */}
       <section id="book" aria-labelledby="book-h" className="scroll-mt-24 bg-[#F5EFE2] py-14 sm:py-20">
         <div className="container-x max-w-[1180px]">
-          <Eyebrow>Book your video consultation</Eyebrow>
+          <Eyebrow>Video consultation</Eyebrow>
           <H2 id="book-h">Book your consultation</H2>
           <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
             <BookingWidget
@@ -221,7 +221,8 @@ export default async function ConsultPage({ searchParams }: { searchParams: Prom
         <div className="container-x max-w-[1120px]">
           <div className="text-center">
             <Eyebrow>What our doctors see</Eyebrow>
-            <H2 id="concern-h">Tell us your concern</H2>
+            <H2 id="concern-h">Concerns our doctors treat</H2>
+            <p className="mt-3 text-lg text-[#5c6b61]">Pick yours when you book.</p>
           </div>
           <ConcernSection items={concernItems} />
         </div>
@@ -246,12 +247,12 @@ export default async function ConsultPage({ searchParams }: { searchParams: Prom
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-10 h-52 w-52 rounded-full bg-[#2B6E46]/60" />
             <div className="relative">
               <h2 id="help-h" className="text-[clamp(28px,3.4vw,42px)] font-semibold leading-tight text-white">Still have a question?</h2>
-              <p className="mt-3 max-w-[48ch] text-lg text-[#c9d4c8]">Our team is happy to help. Customer care is open {hours}.</p>
+              <p className="mt-3 max-w-[48ch] text-lg text-[#c9d4c8]">Our team is happy to help. Customer care: {hours}.</p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                {tel && <a href={`tel:+${tel}`} className="btn h-12 justify-center bg-[#E7C88F] px-7 text-[#1b1608] hover:bg-[#f0d7a6]">Talk to an Expert</a>}
+                {tel && <a href={`tel:+${tel}`} className="btn h-12 justify-center bg-[#E7C88F] px-7 text-[#1b1608] hover:bg-[#f0d7a6]">Call customer care</a>}
                 {wa && (
                   <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="btn h-12 justify-center border border-white/60 px-7 text-white hover:bg-white/10">
-                    WhatsApp Us
+                    Chat with us
                   </a>
                 )}
               </div>

@@ -46,7 +46,7 @@ const GENERAL_FAQS = [
   { q: "How soon will my order be dispatched?", a: "Orders are generally dispatched within 2 working days, through reputed national couriers, and delivered Monday to Saturday." },
   { q: "Can I talk to a doctor before buying?", a: "Yes. Our Ayurvedic doctors can help you choose the right medicine. Book a consultation on the Consult Our Doctor page." },
   { q: "Can I take this with my other medicines?", a: "Ayurvedic medicines can often be taken alongside other medicines with a gap of about an hour, but please check with your doctor first, especially if you are pregnant, breastfeeding or have a medical condition." },
-  { q: "Are NUPAL products made to quality standards?", a: "Yes. Every NUPAL product is made at our own unit in Kochi, which holds GMP, WHO-GMP and ISO 9001:2015 certification." },
+  { q: "Are Nupal products made to quality standards?", a: "Yes. Every Nupal product is made at our own unit in Kochi, which holds GMP, WHO-GMP and ISO 9001:2015 certification." },
 ];
 
 const CHIP_TONES = ["bg-[#E3F1DE] text-[#2E6B3A]", "bg-[#FBE8D9] text-[#A0521B]", "bg-[#DDEBF7] text-[#2F5F8A]"];

@@ -87,7 +87,7 @@ export default async function SuccessStoriesPage({ searchParams }: { searchParam
     .sort((a, b) => b.count - a.count);
   const active = concerns.find((c) => c.slug === sp.concern) ?? null;
   // chips: concerns with stories first, then the main ones from the design, then the rest (6 at most, one row)
-  const FEATURED = ["hair-care", "womens-health", "heart-health", "skin-care", "joint-pain", "digestion-acidity", "diabetes-care", "liver-health"];
+  const FEATURED = ["hair-care", "womens-health", "heart-health", "skin-care", "joint-pain", "digestive-gut-health", "diabetes-care", "liver-health"];
   const uniq = <T extends { id: string }>(list: (T | null | undefined)[]) => list.filter((c, i, a): c is T => !!c && a.findIndex((x) => x?.id === c.id) === i);
   const bySlug = (slug: string) => concerns.find((c) => c.slug === slug);
   const chipList = uniq([...counted, ...FEATURED.map(bySlug), ...concerns]).slice(0, 6);
@@ -222,7 +222,10 @@ export default async function SuccessStoriesPage({ searchParams }: { searchParam
             </p>
           )}
           {videos.length ? (
-            <VideoTestimonials key={videosFallback ? "all" : active?.id ?? "all"} items={videos} step={6} heading={false} captions />
+            <>
+              <VideoTestimonials key={videosFallback ? "all" : active?.id ?? "all"} items={videos} step={6} heading={false} captions />
+              <p className="container-x pb-10 text-center text-xs text-[#6b756e]">These are our customers’ own words. Individual results vary.</p>
+            </>
           ) : (
             <p className="container-x pb-14 text-center text-[#5c6b61]">No videos yet.</p>
           )}

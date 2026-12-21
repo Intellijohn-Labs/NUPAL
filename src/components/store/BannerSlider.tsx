@@ -22,7 +22,7 @@ export type HeroProduct = { name: string; type: string; image: string | null };
 /**
  * Hero banner, following the team's homepage direction (section 02):
  * full first screen, writing directly on a warm artwork, packs on a podium with a few herbs,
- * one big Shop Now button, Book a Consultation, three trust chips and a Scroll cue.
+ * Shop button + Consult Our Doctor, three points (title + small line) and a Scroll cue.
  * Phones: artwork in the top half, centred writing and full-width buttons below.
  *
  * Background per banner (admin → Banners → Background colour):
@@ -104,9 +104,47 @@ function phoneFit(chars: number, max: number, k: number) {
   return Math.min(max, k / Math.max(chars, 1)).toFixed(2);
 }
 
-function Check() {
+/**
+ * Banner points (Admin → Store settings → hero points), one per line as "Title — supporting line"
+ * (":" or "|" also work), e.g. "Since 1960 — Six decades of Ayurvedic care". Client corrections, Dec 2026:
+ * a short title with one small line under it, no icons; one row with thin dividers on wide screens, stacked on phones.
+ */
+type Point = { title: string; line: string };
+function toPoints(trust: string[]): Point[] {
+  return trust
+    .map((t) => {
+      const m = t.match(/^(.*?)\s*(?:—|–|\||:)\s+(.*)$/);
+      return m ? { title: m[1].trim(), line: m[2].trim() } : { title: t.trim(), line: "" };
+    })
+    .filter((p) => p.title)
+    .slice(0, 3);
+}
+
+/** Phones: the points stacked, title left, line right, 12 px apart. */
+function PointsStacked({ points, dark }: { points: Point[]; dark: boolean }) {
   return (
-    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-[#397C42]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" /></svg>
+    <dl className={`mx-auto grid w-full max-w-[420px] grid-cols-[auto_1fr] gap-x-5 gap-y-3 text-left ${dark ? "text-white" : "text-[#174D36]"}`}>
+      {points.map((p) => (
+        <div key={p.title} className="contents">
+          <dt className="text-[13px] font-semibold">{p.title}</dt>
+          <dd className={`self-center text-[12px] ${dark ? "text-white/75" : "text-[#5e6862]"}`}>{p.line}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Wide screens: one row, thin dividers, title over a small grey line. */
+function PointsRow({ points, dark, className = "" }: { points: Point[]; dark: boolean; className?: string }) {
+  return (
+    <ul className={`flex ${className}`}>
+      {points.map((p, k) => (
+        <li key={p.title} className={`px-5 first:pl-0 last:pr-0 ${k > 0 ? (dark ? "border-l border-white/25" : "border-l border-[#174D36]/15") : ""}`}>
+          <p className={`whitespace-nowrap text-sm font-semibold ${dark ? "text-white [text-shadow:0_1px_3px_rgba(0,0,0,.6)]" : "text-[#174D36]"}`}>{p.title}</p>
+          {p.line && <p className={`mt-0.5 whitespace-nowrap text-xs ${dark ? "text-white/80 [text-shadow:0_1px_3px_rgba(0,0,0,.6)]" : "text-[#5e6862]"}`}>{p.line}</p>}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -127,7 +165,8 @@ export function BannerSlider({ banners, products = [], trust = [] }: { banners: 
   const head = lines.length > 1 ? lines.slice(0, -1) : lines;
   const last = lines.length > 1 ? lines[lines.length - 1] : null;
   const go = (d: number) => setI((x) => (x + d + n) % n);
-  const chips = trust.slice(0, 3);
+  const points = toPoints(trust);
+  const consult = b.ctaHref !== "/consult"; // second button: Consult Our Doctor
 
   const arrows =
     n > 1 ? (
@@ -204,7 +243,7 @@ export function BannerSlider({ banners, products = [], trust = [] }: { banners: 
                   </p>
                 )}
                 <h1 className="hero-in leading-[1.1] [text-shadow:0_2px_18px_rgba(0,0,0,.45)] [&>span]:whitespace-nowrap" style={{ animationDelay: ".06s", fontSize: `max(22px, ${phoneFit(Math.max(...lines.map((l) => l.trim().length)), 9.8, 166)}vw)` }}>
-                  {head.map((l, k) => <span key={k} className="block">{l}</span>)}
+                  {head.map((l, k) => <span key={k} className="block">{l} </span>)}
                   {last && <span className="block text-[#E7C88F]">{last}</span>}
                 </h1>
                 {b.subtitle && (
@@ -225,32 +264,35 @@ export function BannerSlider({ banners, products = [], trust = [] }: { banners: 
               <div className="flex w-full flex-col items-center tall:max-w-[640px] wide:max-w-[min(760px,58%)] wide:items-start">
                 {b.eyebrow && <p className="hero-in hidden text-[13px] font-medium uppercase tracking-[.14em] text-[#E7C88F] [text-shadow:0_1px_3px_rgba(0,0,0,.6),0_2px_14px_rgba(0,0,0,.5)] tall:block wide:block">{b.eyebrow}</p>}
                 <h1 className="hero-in mt-3 hidden text-[clamp(30px,5.4vw,52px)] leading-[1.1] [text-shadow:0_2px_4px_rgba(0,0,0,.45),0_4px_28px_rgba(0,0,0,.55)] tall:block wide:block wide:text-[clamp(26px,3.7vw,60px)] [&>span]:whitespace-nowrap" style={{ animationDelay: ".06s" }}>
-                  {head.map((l, k) => <span key={k} className="block">{l}</span>)}
+                  {head.map((l, k) => <span key={k} className="block">{l} </span>)}
                   {last && <span className="block text-[#E7C88F]">{last}</span>}
                 </h1>
                 {b.subtitle && <p className="hero-in mt-4 hidden max-w-[520px] text-[17px] leading-7 text-white/95 [text-shadow:0_1px_3px_rgba(0,0,0,.6),0_2px_16px_rgba(0,0,0,.55)] tall:block wide:mt-5 wide:block wide:max-w-[480px] wide:text-lg wide:leading-8 wide:short:hidden" style={{ animationDelay: ".12s" }}>{b.subtitle}</p>}
                 {b.ctaLabel && (
-                  <Link href={b.ctaHref} className="hero-in inline-flex h-[52px] w-full items-center justify-center rounded-lg bg-white px-10 text-base font-medium text-[#174D36] transition-colors hover:bg-[#F4EBD2] tall:mt-7 tall:h-14 tall:w-auto wide:mt-8 wide:h-14 wide:w-auto wide:short:mt-5" style={{ animationDelay: ".18s" }}>
-                    {b.ctaLabel}
-                  </Link>
+                  <div className="hero-in flex w-full gap-2.5 tall:mt-7 tall:w-auto tall:gap-3 wide:mt-8 wide:w-auto wide:gap-3 wide:short:mt-5" style={{ animationDelay: ".18s" }}>
+                    <Link href={b.ctaHref} className="inline-flex h-[52px] flex-1 items-center justify-center whitespace-nowrap rounded-lg bg-white px-4 text-[15px] font-medium text-[#174D36] transition-colors hover:bg-[#F4EBD2] tall:h-14 tall:flex-none tall:px-10 tall:text-base wide:h-14 wide:flex-none wide:px-10 wide:text-base">
+                      {b.ctaLabel}
+                    </Link>
+                    {consult && (
+                      <Link href="/consult" className="inline-flex h-[52px] flex-1 items-center justify-center whitespace-nowrap rounded-lg border-[1.5px] border-white/90 px-4 text-[15px] font-medium text-white transition-colors hover:bg-white/10 tall:h-14 tall:flex-none tall:px-8 tall:text-base wide:h-14 wide:flex-none wide:px-8 wide:text-base">
+                        Consult Our Doctor
+                      </Link>
+                    )}
+                  </div>
                 )}
-                {chips.length > 0 && (
-                  <ul className="hero-in mt-4 flex w-full justify-between gap-1 tall:mt-6 tall:w-auto tall:justify-center tall:gap-6 wide:mt-7 wide:w-auto wide:justify-start wide:gap-5 wide:short:mt-4" style={{ animationDelay: ".24s" }}>
-                    {chips.map((x) => (
-                      <li key={x} className="flex items-center gap-1 whitespace-nowrap text-[11px] text-white/95 [text-shadow:0_1px_3px_rgba(0,0,0,.65)] tall:gap-1.5 tall:text-sm wide:gap-1.5 wide:text-sm">
-                        <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-[#E7C88F]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" /></svg>
-                        {x}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                {points.length > 0 && <PointsRow points={points} dark className="hero-in mt-8 hidden tall:flex wide:flex wide:short:mt-5" />}
               </div>
             </div>
           </div>
         )}
+        {hasText && points.length > 0 && (
+          <div className="container-x pb-1 pt-5 tall:hidden wide:hidden">
+            <PointsStacked points={points} dark />
+          </div>
+        )}
         {arrows}
         {dots && <div className="absolute bottom-5 right-6 z-10 hidden wide:block lg:right-10">{dots}</div>}
-        {dots && <div className="flex justify-center pb-4 wide:hidden">{dots}</div>}
+        {dots && <div className="flex justify-center pb-4 pt-4 wide:hidden">{dots}</div>}
       </section>
     );
   }
@@ -278,7 +320,7 @@ export function BannerSlider({ banners, products = [], trust = [] }: { banners: 
         <div className="flex flex-col items-center md:items-start">
           {b.eyebrow && <p className="hero-in text-[11px] font-medium uppercase tracking-[.12em] text-[#397C42] sm:text-[13px]">{b.eyebrow}</p>}
           <h1 className="hero-in mt-2 text-[clamp(32px,4.3vw,66px)] leading-[1.08] md:whitespace-nowrap sm:mt-3" style={{ animationDelay: ".06s" }}>
-            {head.map((l, k) => <span key={k} className="block text-[#174D36]">{l}</span>)}
+            {head.map((l, k) => <span key={k} className="block text-[#174D36]">{l} </span>)}
             {last && <span className="block text-[#397C42]">{last}</span>}
           </h1>
           {b.subtitle && (
@@ -290,19 +332,17 @@ export function BannerSlider({ banners, products = [], trust = [] }: { banners: 
             </Link>
             {b.ctaHref !== "/consult" && (
               <Link href="/consult" className="inline-flex h-[52px] w-full items-center justify-center rounded-lg border-[1.5px] border-[#174D36] px-9 text-base font-medium text-[#174D36] transition-colors hover:bg-white/50 md:h-14 md:w-auto">
-                <span className="md:hidden">Consult an Expert</span>
-                <span className="hidden md:inline">Book a Consultation</span>
+                Consult Our Doctor
               </Link>
             )}
           </div>
-          {chips.length > 0 && (
-            <ul className="hero-in mt-5 flex w-full flex-nowrap justify-between gap-1 sm:mt-8 md:w-auto md:flex-wrap md:justify-start md:gap-3" style={{ animationDelay: ".24s" }}>
-              {chips.map((x) => (
-                <li key={x} className="flex items-center gap-1 whitespace-nowrap text-[11px] text-[#343B35] md:gap-1.5 md:rounded-full md:bg-[#FBF6EA] md:px-4 md:py-2 md:text-sm md:shadow-[0_1px_2px_rgba(0,0,0,.06)]">
-                  <Check /> {x}
-                </li>
-              ))}
-            </ul>
+          {points.length > 0 && (
+            <div className="hero-in mt-6 w-full sm:mt-8" style={{ animationDelay: ".24s" }}>
+              <PointsRow points={points} dark={false} className="hidden md:flex" />
+              <div className="md:hidden">
+                <PointsStacked points={points} dark={false} />
+              </div>
+            </div>
           )}
         </div>
       </div>

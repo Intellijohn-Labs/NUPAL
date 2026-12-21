@@ -105,7 +105,7 @@ export function ConcernShop({ products, concerns }: { products: P[]; concerns: C
           ) : (
             <div className="flex flex-col items-start gap-4 rounded-2xl bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-lg">{concern?.name} products are being added. Our experts can suggest what suits you meanwhile.</p>
-              <Link href="/consult" className="btn-primary shrink-0">Talk to an expert</Link>
+              <Link href="/consult" className="btn-primary shrink-0">Consult Our Doctor</Link>
             </div>
           )}
 

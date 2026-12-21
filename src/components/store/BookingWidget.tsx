@@ -133,26 +133,13 @@ export function BookingWidget({ doctors, types, initialConcern = "" }: { doctors
         </p>
       )}
       <div className="flex flex-col gap-4 border-b border-line px-5 pb-5 pt-5 sm:px-7">
-        <ol aria-label="Booking steps" className="flex items-center">
-          {STEPS.map((label, i) => {
-            const n = i + 1;
-            const state = n < step || step === 4 ? "done" : n === step ? "now" : "next";
-            return (
-              <li key={label} className="flex flex-1 items-center last:flex-none" aria-current={state === "now" ? "step" : undefined}>
-                <span
-                  title={label}
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-                    state === "next" ? "border-[1.5px] border-line text-muted" : state === "now" ? "bg-[#174D36] text-white" : "bg-[#84B641] text-white"
-                  }`}
-                >
-                  {state === "done" ? "✓" : n}
-                  <span className="sr-only"> {label}</span>
-                </span>
-                {n < STEPS.length && <span aria-hidden="true" className={`mx-2 h-[2px] flex-1 rounded ${n < step || step === 4 ? "bg-[#84B641]" : "bg-line"}`} />}
-              </li>
-            );
-          })}
-        </ol>
+        {/* only the step counter here; the four steps are explained once, in "Four easy steps" below the form */}
+        <div className="flex items-center gap-3">
+          <p className="shrink-0 text-xs font-semibold uppercase tracking-[.14em] text-[#397C42]">Step {Math.min(step, STEPS.length)} of {STEPS.length}</p>
+          <span aria-hidden="true" className="h-1 flex-1 overflow-hidden rounded-full bg-line">
+            <span className="block h-full rounded-full bg-[#84B641] transition-all" style={{ width: `${(Math.min(step, STEPS.length) / STEPS.length) * 100}%` }} />
+          </span>
+        </div>
         <h2 className="text-xl text-[#174D36] sm:text-2xl">{titles[step]}</h2>
       </div>
 

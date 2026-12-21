@@ -9,7 +9,7 @@ export const CONSULT_CONCERNS = [
   { label: "Heart Health", name: "Heart Health", slug: "heart-health" },
   { label: "Skin Care", name: "Skin Care", slug: "skin-care" },
   { label: "Joint & Pain", name: "Joint & Pain", slug: "joint-pain" },
-  { label: "Digestive & Gut", name: "Digestive & Gut Health", slug: "digestion-acidity" },
+  { label: "Digestive & Gut", name: "Digestive & Gut Health", slug: "digestive-gut-health" },
   { label: "Diabetes Care", name: "Diabetes Care", slug: "diabetes-care" },
 ] as const;
 

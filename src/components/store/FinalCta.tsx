@@ -3,8 +3,8 @@ import { Reveal } from "./Reveal";
 
 /** Last call to action before the footer: a straight band in forest green, above the darker footer. */
 export function FinalCta({
-  title = "Discover Ayurveda, With Care You Can Trust.",
-  text = "Explore our formulations or connect with an Ayurvedic expert for personalised guidance.",
+  title = "Discover Ayurveda, with care you can trust.",
+  text = "Explore our formulations, or book a video consultation with our Ayurvedic doctors.",
 }: { title?: string; text?: string } = {}) {
   return (
     <section aria-labelledby="cta-h" className="relative -mb-28 mt-0 bg-[#174D36] pb-16 pt-14 text-center text-cream sm:pb-20 sm:pt-16">
@@ -20,11 +20,11 @@ export function FinalCta({
       </svg>
       <div className="container-x relative">
         <Reveal>
-          <h2 id="cta-h" className="text-[clamp(26px,3.4vw,44px)] font-semibold leading-tight text-white">{title}</h2>
+          <h2 id="cta-h" className="text-[clamp(28px,3.2vw,40px)] font-semibold leading-tight text-white">{title}</h2>
           <p className="mx-auto mt-3 max-w-[560px] leading-7 text-[#c9d4c8]">{text}</p>
           <div className="mt-7 flex flex-col justify-center gap-2.5 sm:flex-row sm:gap-3">
-            <Link href="/shop" className="btn bg-white text-forest hover:bg-cream">Shop All Products</Link>
-            <Link href="/consult" className="btn border border-white/40 text-cream hover:bg-white/10">Consult an Expert</Link>
+            <Link href="/shop" className="btn bg-white text-forest hover:bg-cream">Shop all products</Link>
+            <Link href="/consult" className="btn border border-white/40 text-cream hover:bg-white/10">Consult Our Doctor</Link>
           </div>
         </Reveal>
       </div>

@@ -144,7 +144,7 @@ export function ConcernSection({ items }: { items: Item[] }) {
           <h3 className="text-[clamp(26px,3vw,38px)] font-semibold leading-tight text-white">{hair ? "Hair loss or alopecia?" : `${cur.label}?`}</h3>
           <p className="mt-3 max-w-[46ch] leading-7 text-[#d6e2d6]">
             {hair
-              ? "Our doctors treat all six types of alopecia, guided by doctors in Kochi and online by video."
+              ? "Our doctors treat all six types of alopecia, in person at our Kochi clinic or online by video."
               : "Tell our doctor about it on a video call. They ask about your symptoms, food and daily routine, then suggest medicines and a plan made for you."}
           </p>
           <div className="mt-6 hidden flex-col gap-3 sm:flex-row lg:flex">

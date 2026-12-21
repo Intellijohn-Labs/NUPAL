@@ -2,56 +2,37 @@
 
 import { useEffect, useState } from "react";
 
-const Leaf = () => (
-  <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" className="mx-6 shrink-0 text-gold sm:mx-9">
-    <path d="M5 19C5 10 11 5 20 4c-1 9-6 15-15 15z" fill="currentColor" />
-  </svg>
-);
-
 /**
- * Announcement bar as a continuous ticker (like Dr Vaidya’s): all offers scroll past in a loop,
- * separated by small leaves. Pauses while the mouse is over it. With reduced motion it stands still.
+ * Announcement bar at the top of every page (client corrections, Dec 2026): 12 px, centred.
+ * Wide screens show all messages in one line, separated by thin bars; phones show one message at a time,
+ * changing every 4 seconds (it stays on the first one with reduced motion).
  * Messages: Admin → Store settings → Offer bar (one per line).
  */
 export function OfferBar({ messages }: { messages: string[] }) {
-  const [still, setStill] = useState(false);
-  useEffect(() => setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches), []);
-
   const list = messages.map((m) => m.trim()).filter(Boolean);
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (list.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setI((x) => (x + 1) % list.length), 4000);
+    return () => clearInterval(t);
+  }, [list.length]);
   if (!list.length) return null;
 
-  // Repeat the list until one copy is comfortably wider than a large screen, so the loop never shows a gap.
-  const chars = list.join("").length + list.length * 8;
-  const copies = Math.max(1, Math.ceil(220 / chars));
-  const run = Array.from({ length: copies }, () => list).flat();
-  const seconds = Math.max(18, Math.round((run.join("").length + run.length * 8) * 0.22));
-
-  const track = (hidden: boolean) => (
-    <div className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
-      {run.map((m, k) => (
-        <span key={k} className="flex shrink-0 items-center whitespace-nowrap">
-          {m}
-          <Leaf />
-        </span>
-      ))}
-    </div>
-  );
-
   return (
-    <div role="region" aria-label="Offers" className="group relative h-9 overflow-hidden bg-forest text-[13px] text-cream">
-      {still ? (
-        <div className="flex h-full items-center justify-center gap-0 px-3">
-          <span className="truncate">{list.join("  ·  ")}</span>
-        </div>
-      ) : (
-        <>
-          <span className="sr-only">{list.join(". ")}</span>
-          <div className="ticker flex h-full w-max items-center group-hover:[animation-play-state:paused]" style={{ animationDuration: `${seconds}s` }}>
-            {track(true)}
-            {track(true)}
-          </div>
-        </>
-      )}
+    <div role="region" aria-label="Offers" className="relative flex h-9 items-center justify-center overflow-hidden bg-forest px-3 text-center text-[12px] text-cream">
+      {/* wide screens: every message, one line */}
+      <p className="hidden items-center whitespace-nowrap md:flex">
+        {list.map((m, k) => (
+          <span key={k} className="flex items-center">
+            {k > 0 && <span aria-hidden="true" className="mx-4 h-3 w-px bg-cream/40" />}
+            {m}
+          </span>
+        ))}
+      </p>
+      {/* phones: one at a time */}
+      <p className="md:hidden" aria-live="off">
+        <span key={i} className="fade-in block truncate">{list[i % list.length]}</span>
+      </p>
     </div>
   );
 }

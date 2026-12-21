@@ -25,18 +25,17 @@ export async function ResultsSection({ joinAbove = false, joinBelow = false }: {
           <p className="mt-2 font-display text-[clamp(44px,5vw,60px)] leading-none text-maroon">
             <CountUp to={s.resultsCount} />+
           </p>
-          <h2 id="results-h" className="mt-1 font-sans text-lg font-normal text-muted">hair regrowth results</h2>
-          {s.resultsHook && <p className="mt-4 font-display text-[clamp(21px,2.2vw,26px)] leading-snug">{s.resultsHook}</p>}
-          <div className="mt-6 hidden flex-wrap gap-3 lg:flex">
+          <h2 id="results-h" className="mt-2 font-display text-[clamp(24px,2.4vw,28px)] leading-tight">Hair regrowth results</h2>
+          {s.resultsHook && <p className="mt-3 text-base leading-7 text-muted">{s.resultsHook}</p>}
+          <div className="mt-6 hidden flex-col items-start gap-2 lg:flex">
             <Link href="/success-stories#results" className="btn-primary">See all results →</Link>
+            <p className="text-xs text-muted">Results may vary.</p>
           </div>
         </Reveal>
         <ResultsGallery items={items} layout="home" />
-        <div className="flex flex-col items-start gap-3 lg:col-span-2">
-          <div className="flex flex-wrap gap-3 lg:hidden">
-            <Link href="/success-stories#results" className="btn-primary">See all results →</Link>
-          </div>
-          <p className="text-xs text-muted">Results may vary from person to person.</p>
+        <div className="flex flex-col items-start gap-2 lg:hidden">
+          <Link href="/success-stories#results" className="btn-primary">See all results →</Link>
+          <p className="text-xs text-muted">Results may vary.</p>
         </div>
       </div>
     </section>

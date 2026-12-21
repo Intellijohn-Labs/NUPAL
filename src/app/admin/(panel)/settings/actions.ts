@@ -33,7 +33,7 @@ export async function saveSettings(f: FormData) {
       ctaLabel: str(f, "her_cta"),
       ctaHref: str(f, "her_href"),
     },
-    heroChips: [0, 1, 2].map((i) => str(f, `chip_${i}`)).filter(Boolean),
+    heroChips: [0, 1, 2].map((i) => [str(f, `chip_t_${i}`), str(f, `chip_l_${i}`)].filter(Boolean).join(" — ")).filter((c, i) => c && str(f, `chip_t_${i}`)), // "Title — small line"
     homeCollections: [0, 1].map((i) => ({ title: str(f, `col_t_${i}`), text: str(f, `col_x_${i}`), href: str(f, `col_h_${i}`) || "/shop" })).filter((c) => c.title),
     footerLegal: str(f, "footerLegal"),
     whyPoints: [0, 1, 2, 3].map((i) => ({ title: str(f, `why_title_${i}`), text: str(f, `why_text_${i}`) })).filter((w) => w.title),

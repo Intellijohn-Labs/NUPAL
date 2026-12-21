@@ -63,7 +63,7 @@ export function ReviewCard({ r, clamp = false }: { r: ReviewData; clamp?: boolea
       )}
       {r.reply && (
         <div className="mt-3 rounded-xl bg-mist p-3 text-[15px]">
-          <p className="mb-1 text-sm font-semibold text-sage-dark">Reply from NUPAL</p>
+          <p className="mb-1 text-sm font-semibold text-sage-dark">Reply from Nupal Ayurveda</p>
           <p className={`whitespace-pre-line leading-7 ${clamp ? "line-clamp-3" : ""}`}>{r.reply}</p>
         </div>
       )}

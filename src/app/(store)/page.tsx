@@ -10,6 +10,7 @@ import { ResultsSection } from "@/components/store/ResultsSection";
 import { HeritageBand, type Heritage } from "@/components/store/HeritageBand";
 import { DnaThread } from "@/components/store/ScrollFx";
 import { ConsultBand } from "@/components/store/ConsultBand";
+import { KalamBand } from "@/components/store/KalamBand";
 import { waDigits as toWaDigits } from "@/lib/whatsapp";
 
 export default async function HomePage() {
@@ -63,6 +64,8 @@ export default async function HomePage() {
       )}
 
       <HeritageBand h={heritage} proof={why} joinAbove={hasConsult} />
+
+      <KalamBand />
 
       <Collections items={collections} />
 

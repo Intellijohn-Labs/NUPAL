@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
       { source: "/stories", destination: "/success-stories#stories", permanent: true },
       { source: "/reviews", destination: "/success-stories#reviews", permanent: true },
       { source: "/results", destination: "/success-stories#results", permanent: true },
+      // concern addresses renamed to match their names (client corrections, Dec 2026)
+      { source: "/concern/piles-care", destination: "/concern/anorectal-care", permanent: true },
+      { source: "/concern/digestion-acidity", destination: "/concern/digestive-gut-health", permanent: true },
     ];
   },
   experimental: {

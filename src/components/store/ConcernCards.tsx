@@ -16,7 +16,7 @@ export function ConcernCards({ concerns, all = false }: { concerns: ConcernCard[
     <section id="concerns" aria-labelledby="concerns-h" className="container-x scroll-mt-32 pt-10 text-center sm:pt-14">
       <Reveal>
         <p className="text-xs font-semibold uppercase tracking-[.18em] text-brick">Shop by health concern</p>
-        <Heading id="concerns-h" className="mt-1.5 text-[clamp(28px,3.4vw,44px)] leading-tight">{all ? "All Health Concerns" : "Wellness Begins with the Right Care"}</Heading>
+        <Heading id="concerns-h" className="mt-1.5 text-[clamp(28px,3.4vw,44px)] leading-tight">{all ? "Shop by concern" : "Wellness Begins with the Right Care"}</Heading>
         <p className="mx-auto mt-2 max-w-[560px] text-muted">Explore our Ayurvedic formulations based on your health and wellness needs.</p>
       </Reveal>
       <ul className={`mt-7 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 ${all ? "lg:grid-cols-4" : "lg:grid-cols-6"}`}>

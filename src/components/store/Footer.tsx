@@ -31,7 +31,7 @@ export function Footer({ pages, settings, socials }: Props) {
             {settings.email && <a className="underline" href={`mailto:${settings.email}`}>{settings.email}</a>}
           </p>
           {socials.length > 0 && (
-            <ul className="flex flex-wrap gap-2" aria-label="NUPAL on social media">
+            <ul className="flex flex-wrap gap-2" aria-label="Nupal Ayurveda on social media">
               {socials.map((s) => {
                 const name = `${PLATFORMS[s.platform] ?? s.platform}${s.label ? ` – ${s.label}` : ""}`;
                 return (
@@ -58,7 +58,6 @@ export function Footer({ pages, settings, socials }: Props) {
             <li><Link href="/shop" className="hover:text-white">All Products</Link></li>
             <li><Link href="/concerns" className="hover:text-white">Shop by Concern</Link></li>
             <li><Link href="/shop?best=1" className="hover:text-white">Bestsellers</Link></li>
-            <li><Link href="/success-stories" className="hover:text-white">Success Stories</Link></li>
           </ul>
         </div>
         <div>
@@ -66,15 +65,15 @@ export function Footer({ pages, settings, socials }: Props) {
           <ul className="grid gap-2 text-[15px] text-[#c9d4c8]">
             <li><Link href="/our-story" className="hover:text-white">Our Story</Link></li>
             <li><Link href="/quality-research" className="hover:text-white">Quality &amp; Research</Link></li>
-            <li><Link href="/success-stories#reviews" className="hover:text-white">Customer Reviews</Link></li>
-            <li><Link href="/consult" className="hover:text-white">Consultation</Link></li>
+            <li><Link href="/success-stories" className="hover:text-white">Success Stories</Link></li>
+            <li><Link href="/consult" className="hover:text-white">Consult Our Doctor</Link></li>
           </ul>
         </div>
         <div>
           <h2 className="mb-3 text-xs font-semibold uppercase tracking-[.14em] text-gold">Support &amp; information</h2>
           <ul className="grid gap-2 text-[15px] text-[#c9d4c8]">
             <li><Link href="/track" className="hover:text-white">Track your order</Link></li>
-            <li><Link href="/pay-for-services" className="hover:text-white">Pay for services</Link></li>
+            <li><Link href="/pay-for-services" className="hover:text-white">Pay for a phone or email order</Link></li>
             {pages.map((p) => (
               <li key={p.slug}><Link href={p.slug === "about-us" ? "/our-story" : `/${p.slug}`} className="hover:text-white">{p.title}</Link></li>
             ))}
@@ -84,7 +83,7 @@ export function Footer({ pages, settings, socials }: Props) {
       <div className="container-x">
         <div className="border-t border-white/15 pb-6 pt-5 text-xs leading-relaxed text-[#9fb0a4]">
           <p>
-            © {new Date().getFullYear()} NUPAL Remedies. All rights reserved.
+            © {new Date().getFullYear()} Nupal Ayurveda. All rights reserved.
             {settings.footerLegal ? ` ${settings.footerLegal}` : ""}
           </p>
           <p className="mt-4 border-t border-white/10 pt-4 text-center">

@@ -4,12 +4,16 @@ import { FeaturedVideo } from "./FeaturedVideo";
 import { Reveal } from "./Reveal";
 import { TornEdge } from "./TornEdge";
 
-/** “Experiences Shared by Our Customers”: one video and up to three approved reviews, on a peach band. */
+/**
+ * “Experiences Shared by Our Customers”: one video and three approved reviews, on a peach band.
+ * Reviews show only once at least three real (approved) reviews are in (client corrections, Dec 2026).
+ */
 export async function CustomerStories() {
   const [video, reviews] = await Promise.all([
     db.testimonial.findFirst({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }] }),
     db.review.findMany({ where: { status: "APPROVED" }, orderBy: [{ featured: "desc" }, { createdAt: "desc" }], take: 3, include: { product: { select: { name: true } }, concern: { select: { name: true } } } }),
   ]);
+  if (reviews.length < 3) reviews.length = 0;
   if (!video && !reviews.length) return null;
   return (
     <section aria-labelledby="stories-h" className="relative mt-14 bg-peach pb-14 pt-12 sm:mt-20 sm:pb-20 sm:pt-14">

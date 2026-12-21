@@ -81,12 +81,19 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             );
           })()}
           <section className="a-card flex flex-col gap-3">
-            <h2 className="font-sans text-lg font-semibold">Homepage banner chips and collections</h2>
-            <p className="a-label mb-0">Trust chips in the banner (up to 3)</p>
+            <h2 className="font-sans text-lg font-semibold">Homepage banner points and collections</h2>
+            <p className="a-label mb-0">Three points under the banner buttons</p>
+            <p className="a-help mt-0">A short title and one small line under it, e.g. “Since 1960” and “Six decades of Ayurvedic care”. Leave a title empty to drop that point.</p>
             <div className="grid gap-2 sm:grid-cols-3">
-              {[0, 1, 2].map((i) => (
-                <input key={i} aria-label={`Chip ${i + 1}`} name={`chip_${i}`} defaultValue={s.heroChips[i] ?? ""} placeholder="Cash on Delivery" className="a-input" />
-              ))}
+              {[0, 1, 2].map((i) => {
+                const [t, l] = (s.heroChips[i] ?? "").split(/\s+—\s+/);
+                return (
+                  <div key={i} className="flex flex-col gap-1.5 rounded-xl border border-[#e8eeea] p-2.5">
+                    <input aria-label={`Point ${i + 1} title`} name={`chip_t_${i}`} defaultValue={t ?? ""} placeholder="Since 1960" className="a-input" />
+                    <input aria-label={`Point ${i + 1} small line`} name={`chip_l_${i}`} defaultValue={l ?? ""} placeholder="Six decades of Ayurvedic care" className="a-input" />
+                  </div>
+                );
+              })}
             </div>
             <p className="a-label mb-0 mt-2">Two collection cards</p>
             {[0, 1].map((i) => {

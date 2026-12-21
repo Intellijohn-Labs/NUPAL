@@ -10,7 +10,7 @@ import type { ConcernCard } from "./ConcernCards";
 type P = CardProduct & { concernIds: string[] };
 
 /**
- * Homepage “Trusted Favourites” with Dr Vaidya’s-style concern pills: one row of large pills
+ * Homepage “Shop by concern” (client corrections, Dec 2026) with Dr Vaidya’s-style concern pills: one row of large pills
  * (Bestsellers + each concern that has products); tapping one shows that concern’s products below,
  * without leaving the page, with “View all …” to the concern page.
  */
@@ -113,14 +113,13 @@ export function ConcernShelf({ concerns, products, bestsellers, joinBelow = fals
           ref={shelfRef}
           id="bestsellers"
           aria-labelledby="best-h"
-          className={`relative mt-10 scroll-mt-28 bg-blush pt-12 sm:mt-14 sm:pt-14 ${joinBelow ? "pb-12 sm:pb-16" : "mb-14 pb-12 sm:mb-20 sm:pb-16"}`}
+          className={`relative scroll-mt-28 bg-blush pt-12 sm:pt-14 ${joinBelow ? "pb-12 sm:pb-16" : "mb-14 pb-12 sm:mb-20 sm:pb-16"}`}
         >
           <span id="concerns" className="absolute -top-24" aria-hidden="true" />
           <div className="container-x">
             <Reveal className="text-center">
-              <p className="text-xs font-semibold uppercase tracking-[.18em] text-brick">Shop by health concern</p>
-              <h2 id="best-h" className="mt-1.5 text-[clamp(28px,3.4vw,44px)] leading-tight">Trusted Favourites, Chosen by You</h2>
-              <p className="mx-auto mt-2 max-w-[560px] text-muted">Pick a health concern to see the formulations for it.</p>
+              <h2 id="best-h" className="text-[clamp(30px,3.2vw,40px)] leading-tight">Shop by concern</h2>
+              <p className="mx-auto mt-2 max-w-[560px] text-base text-muted">Choose what you want to care for.</p>
             </Reveal>
 
             {withProducts.length > 0 && (
@@ -153,7 +152,8 @@ export function ConcernShelf({ concerns, products, bestsellers, joinBelow = fals
               </div>
             )}
 
-            <div key={active ?? "best"} aria-live="polite" className="fade-in mt-6 grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
+            <h3 className="mt-9 text-center font-display text-[clamp(22px,2.2vw,28px)] leading-tight text-[#174D36]">{concern ? concern.name : "Our favourites"}</h3>
+            <div key={active ?? "best"} aria-live="polite" className="fade-in mt-5 grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
               {list.map((p) => (
                 <ProductCard key={p.id} p={p} />
               ))}
