@@ -5,7 +5,7 @@ import { getVideoUploadTarget } from "@/app/admin/upload-actions";
 import { MAX_VIDEO_MB, parseVideo } from "@/lib/video";
 
 /**
- * One video: upload a file (sent straight to Supabase Storage, with a progress bar) or paste a YouTube link.
+ * One video: upload a file (with a progress bar) or paste a YouTube link.
  * The chosen address is posted as `name`.
  */
 export function VideoField({ name, initial = "" }: { name: string; initial?: string }) {
@@ -31,7 +31,7 @@ export function VideoField({ name, initial = "" }: { name: string; initial?: str
       x.upload.onprogress = (e) => e.lengthComputable && setPct(Math.round((e.loaded / e.total) * 100));
       x.onload = () => resolve(x.status >= 200 && x.status < 300);
       x.onerror = () => resolve(false);
-      x.send(body);
+      x.send(t.uploadUrl.startsWith("/") ? file : body); // our own server takes the plain file
     });
     setPct(null);
     if (ok) setUrl(t.publicUrl);

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { getPdfUploadTarget } from "@/app/admin/upload-actions";
 import { MAX_PDF_MB } from "@/lib/video";
 
-/** One PDF: upload a file (sent straight to Supabase Storage) or paste a link to one. The address is posted as `name`. */
+/** One PDF: upload a file or paste a link to one. The address is posted as `name`. */
 export function PdfField({ name, initial = "" }: { name: string; initial?: string }) {
   const [url, setUrl] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -19,13 +19,13 @@ export function PdfField({ name, initial = "" }: { name: string; initial?: strin
     const body = new FormData();
     body.append("cacheControl", "31536000");
     body.append("", file, file.name);
-    const res = await fetch(t.uploadUrl, { method: "PUT", body, headers: { "x-upsert": "false" } }).catch(() => null);
+    const res = await fetch(t.uploadUrl, { method: "PUT", body: t.uploadUrl.startsWith("/") ? file : body, headers: { "x-upsert": "false" } }).catch(() => null);
     setBusy(false);
     if (res?.ok) setUrl(t.publicUrl);
     else setError("The upload failed. Check your connection and try again.");
   }
 
-  const looksOk = !url || /^https?:\/\/\S+$/i.test(url);
+  const looksOk = !url || /^(https?:\/\/|\/uploads\/)\S+$/i.test(url);
   return (
     <div className="flex flex-col gap-3">
       <input type="hidden" name={name} value={url} />
@@ -40,8 +40,8 @@ export function PdfField({ name, initial = "" }: { name: string; initial?: strin
         <input type="file" accept="application/pdf" disabled={busy} className="sr-only" onChange={(e) => upload(e.target.files?.[0])} />
       </label>
       <div>
-        <label className="a-label">…or paste a link to the PDF (e.g. a Supabase storage link)</label>
-        <input value={url} onChange={(e) => setUrl(e.target.value.trim())} placeholder="https://….supabase.co/storage/v1/object/public/…/certificates.pdf" className="a-input" />
+        <label className="a-label">…or paste a link to the PDF</label>
+        <input value={url} onChange={(e) => setUrl(e.target.value.trim())} placeholder="https://…/certificates.pdf" className="a-input" />
       </div>
       {!looksOk && <p className="text-sm text-[#a3361f]">This doesn’t look like a web link.</p>}
       {error && <p role="alert" className="text-sm text-[#a3361f]">{error}</p>}

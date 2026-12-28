@@ -6,7 +6,7 @@ import { trackingUrl } from "./shiprocket";
 
 export type OrderEmailKind = "placed" | "shipped" | "delivered" | "cancelled";
 
-const SITE = () => (process.env.NEXT_PUBLIC_SITE_URL || "https://nupal-amber.vercel.app").replace(/\/$/, "");
+const SITE = () => (process.env.NEXT_PUBLIC_SITE_URL || "https://nupalremedies.com").replace(/\/$/, "");
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 

@@ -47,6 +47,9 @@ export async function getUploadTargets(folder: string, types: string[]): Promise
   return { mode: "supabase", targets };
 }
 
+/** Without Supabase (our own server) the browser sends the file to /api/admin/upload, which saves it in ./uploads. */
+const ownServer = (path: string) => ({ uploadUrl: `/api/admin/upload/${path}`, publicUrl: `/uploads/${path}` });
+
 const VIDEO_TYPES: Record<string, string> = { "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov" };
 
 /** One-time upload link for a video, which the browser sends straight to Supabase Storage (videos are too big for Vercel). */
@@ -56,8 +59,8 @@ export async function getVideoUploadTarget(type: string, size: number): Promise<
   if (!ext) return { error: "Please choose an MP4, WebM or MOV video." };
   if (size > MAX_VIDEO_MB * 1024 * 1024) return { error: `Videos must be ${MAX_VIDEO_MB} MB or smaller. Shorten or compress it, or upload it to YouTube and paste the link instead.` };
   const s = supa();
-  if (!s) return { error: "Video upload needs Supabase Storage. Paste a YouTube link instead." };
   const path = `videos/${Date.now()}-${randomUUID().slice(0, 8)}.${ext}`;
+  if (!s) return ownServer(path);
   const res = await fetch(`${s.url}/storage/v1/object/upload/sign/${s.bucket}/${path}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${s.key}`, apikey: s.key, "Content-Type": "application/json" },
@@ -74,8 +77,8 @@ export async function getPdfUploadTarget(type: string, size: number): Promise<{ 
   if (type !== "application/pdf") return { error: "Please choose a PDF file." };
   if (size > MAX_PDF_MB * 1024 * 1024) return { error: `PDFs must be ${MAX_PDF_MB} MB or smaller.` };
   const s = supa();
-  if (!s) return { error: "PDF upload needs Supabase Storage. Paste a link to the PDF instead." };
   const path = `pages/${Date.now()}-${randomUUID().slice(0, 8)}.pdf`;
+  if (!s) return ownServer(path);
   const res = await fetch(`${s.url}/storage/v1/object/upload/sign/${s.bucket}/${path}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${s.key}`, apikey: s.key, "Content-Type": "application/json" },

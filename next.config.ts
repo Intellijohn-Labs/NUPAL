@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { oldLinkRedirects } from "./src/lib/old-links";
 
 const nextConfig: NextConfig = {
   images: {
@@ -21,6 +22,8 @@ const nextConfig: NextConfig = {
       // concern addresses renamed to match their names (client corrections, Dec 2026)
       { source: "/concern/piles-care", destination: "/concern/anorectal-care", permanent: true },
       { source: "/concern/digestion-acidity", destination: "/concern/digestive-gut-health", permanent: true },
+      // pages of the old WordPress shop
+      ...oldLinkRedirects,
     ];
   },
   experimental: {

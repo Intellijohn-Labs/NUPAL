@@ -85,7 +85,7 @@ export async function submitStory(_prev: StoryState, form: FormData): Promise<St
     const s = await getSettings();
     const to = s.email || process.env.SMTP_USER;
     if (!to) return;
-    const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://nupal-amber.vercel.app").replace(/\/$/, "");
+    const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://nupalremedies.com").replace(/\/$/, "");
     await sendMail({
       to,
       subject: `New success story from ${d.name} – please review`,

@@ -2,264 +2,206 @@
 
 Online store, doctor consultation booking and admin panel for Nupal Ayurveda, Kochi.
 
-**This guide is for the server team.** It explains how to host the site on AWS. Follow the steps in order.
+**This guide is for the server team.** It explains how to host the site on the Leadsndeals VPS. Follow the steps in order.
 
 ## 1. What you are hosting
 
 It is **one Node.js app**. The website, the admin panel (`/admin`) and the APIs all run together on one port. There is no separate backend, and no PHP, WordPress or MySQL.
 
 ```
-Visitor → Cloudflare (DNS) → Nginx (80/443) → Next.js app (port 3000, PM2) → PostgreSQL 17
-                                    └→ /uploads/  (photos, video and PDF on the server disk)
+Visitor → Cloudflare → Nginx (80/443) → Next.js app (127.0.0.1:3040, PM2) → PostgreSQL
+                              └→ /uploads/  (photos, video and PDF on the server disk)
 ```
 
 | Part | Technology |
 | --- | --- |
 | App | Next.js 15, React 19, TypeScript |
 | Runtime | Node.js 22 |
-| Database | PostgreSQL 17, through Prisma 6 |
+| Database | PostgreSQL 16 or 17, through Prisma 6. Supabase is **not** needed on the server |
 | Files | `uploads/` folder inside the app folder |
-| Web server | Nginx with a Let's Encrypt certificate |
-| Process manager | PM2 |
 
-Today the site runs on Vercel, with its database and files on Supabase. Both move to AWS.
+Today the site runs on Vercel, with its database and files on Supabase. Both move to the VPS. The database is about 2 MB and the files about 33 MB.
 
-## 2. AWS server needed
+## 2. What the server admin (root) does once
 
-| Item | Recommended |
+| Item | Value |
 | --- | --- |
-| Service | One **EC2** instance |
-| Region | Mumbai (`ap-south-1`) |
-| Size | 2 vCPU, 4 GB RAM (for example `t3.medium`) |
-| System | Ubuntu 24.04 LTS, x86_64 |
-| Disk | 40 GB gp3, encrypted |
-| IP | Elastic IP, so the address never changes |
-
-**Security group, incoming:**
-
-| Port | Allow from |
-| --- | --- |
-| 22 (SSH) | Only the server team's and Leadsndeals' IP addresses |
-| 80 and 443 | Everyone |
-| 3000 and 5432 | **Nobody.** Keep these closed |
-
-**Outgoing:** allow HTTPS (443) and Gmail SMTP (465). The app talks to PayU, Shiprocket, Google and a pincode lookup service.
-
-The data is small today: the database is about 13 MB and the files about 32 MB.
-
-> **Not suitable:** AWS Lambda, Amplify, or containers without a permanent disk. Uploaded photos are saved on the server disk and would be lost. The app cannot save files to S3 without a code change.
->
-> Amazon RDS for PostgreSQL 17 also works if you prefer it. It is optional.
-
-## 3. What Leadsndeals will give you
-
-1. Read access to this GitHub repository.
-2. `nupal-db.sql`: a copy of the database.
-3. `nupal-uploads.tar.gz`: all photos, the video and the PDF.
-4. The values for the `.env` file.
-
-Items 2 to 4 contain customer details or passwords. They are shared privately. **Never add them to GitHub, email or WhatsApp.**
-
-## 4. Set up the server
-
-### Step 1: Install the software
+| Linux user | `nupal`, SSH login by key only |
+| App folder | `/home/nupal/NUPAL` |
+| Port | `3040`, listening on 127.0.0.1 only. Tell us if it is taken |
+| Database | name `nupal`, owner `nupal`, on the server's own PostgreSQL |
+| Free space | At least 3 GB disk. Keep swap on: the build needs extra memory |
 
 ```bash
-sudo apt update && sudo apt upgrade -y
-sudo apt install -y nginx git curl ca-certificates certbot python3-certbot-nginx
-
-# Node.js 22 and PM2
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-sudo apt install -y nodejs
-sudo npm install -g pm2
-
-# PostgreSQL 17 (Ubuntu's own package is version 16, which is too old for our database copy)
-sudo apt install -y postgresql-common
-sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-sudo apt install -y postgresql-17
-```
-
-Check: `node -v` shows 22, and `psql --version` shows 17.
-
-### Step 2: Create the database
-
-Make a password with `openssl rand -hex 24`. It has only letters and numbers, so it is safe inside the connection address.
-
-```bash
-sudo -u postgres createuser --pwprompt nupal
+sudo adduser --disabled-password --gecos "" nupal      # then add our public key to /home/nupal/.ssh/authorized_keys
+sudo -u postgres createuser --pwprompt nupal           # make the password with: openssl rand -hex 24
 sudo -u postgres createdb --owner=nupal nupal
 ```
 
-Load the copy we give you:
+Send us the database password privately. **Never by GitHub, email or WhatsApp.** Port 5432 must stay closed to the internet.
 
-```bash
-psql -v ON_ERROR_STOP=1 -h localhost -U nupal -d nupal -f nupal-db.sql
-psql -h localhost -U nupal -d nupal -c '\dt'      # should list 23 tables
-```
+## 3. Set up the app (user `nupal`)
 
-### Step 3: Get the code
+### Step 1: Get the code
 
-The repository is private. Create a read-only key on the server and send us the **public** part. We will add it to GitHub as a deploy key.
+The repository is private. Create a read-only key and add its **public** part to GitHub as a deploy key.
 
 ```bash
 ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N ""
 cat ~/.ssh/id_ed25519.pub
+git clone git@github.com:Intellijohn-Labs/NUPAL.git ~/NUPAL
+cd ~/NUPAL
+npm ci
 ```
 
-After we confirm:
+Use plain `npm ci`, **not** `--omit=dev`: the build needs those packages.
+
+### Step 2: Settings
 
 ```bash
-sudo mkdir -p /var/www/nupal && sudo chown $USER:$USER /var/www/nupal
-git clone git@github.com:Intellijohn-Labs/NUPAL.git /var/www/nupal
-cd /var/www/nupal
+cp .env.example .env && chmod 600 .env && nano .env
 ```
 
-### Step 4: Add the photos and files
-
-```bash
-tar -xzf ~/nupal-uploads.tar.gz -C /var/www/nupal/uploads
-ls uploads      # alopecia  banners  doctors  pages  products  results  videos
-```
-
-Git ignores this folder, so updating the code does not touch it. **Never delete it**, and include it in backups.
-
-### Step 5: Add the settings
-
-```bash
-cp .env.example .env
-chmod 600 .env
-nano .env
-```
-
-| Setting | Value on AWS |
+| Setting | Value on the VPS |
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | The address of this copy, without a `/` at the end |
-| `DATABASE_URL` | `postgresql://nupal:PASSWORD@localhost:5432/nupal?schema=public` |
-| `DIRECT_URL` | Same as `DATABASE_URL` |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | **Leave empty.** Photos are then saved in `uploads/` |
+| `DATABASE_URL`, `DIRECT_URL` | `postgresql://nupal:PASSWORD@localhost:5432/nupal?schema=public` (both the same) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | **Leave empty.** Uploads are then saved in `uploads/` |
 | `AUTH_SECRET` | From Leadsndeals |
-| `PAYU_*` | From Leadsndeals (online payments) |
-| `SHIPROCKET_*` | From Leadsndeals (courier) |
-| `SMTP_*` | From Leadsndeals (order and booking emails) |
-| `GOOGLE_*` | From Leadsndeals (customer sign-in, doctors' calendar, Meet links) |
+| `PAYU_*`, `SHIPROCKET_*`, `SMTP_*`, `GOOGLE_*` | From Leadsndeals |
 
-> **On the test copy, leave the PayU, Shiprocket, SMTP and Google values empty.** This stops real payments, shipments and emails while testing. Add them on the day of the switch.
+> **On the test copy, leave the PayU, Shiprocket, SMTP and Google values empty.** This stops real payments, shipments and emails while testing. Add them on switch day.
 
-### Step 6: Build and start
+### Step 3: Copy the database and files
 
-The database must be running and `.env` must be filled in first.
+Make a second file, `.env.source`, with the **old** Supabase values. It is only read from, and Git ignores it.
 
-```bash
-npm ci
-npm run build
-pm2 start npm --name nupal -- start -- -H 127.0.0.1 -p 3000
-pm2 save
-pm2 startup      # run the command it prints
+```
+SOURCE_DATABASE_URL="..."          # Supabase, port 5432
+SUPABASE_URL="..."
+SUPABASE_SERVICE_ROLE_KEY="..."
+SUPABASE_BUCKET="nupal"
 ```
 
-- Use plain `npm ci`. Do **not** use `--omit=dev`: the build needs those packages.
-- Run one copy only, not PM2 cluster mode.
-- Check: `curl -I http://127.0.0.1:3000` returns `200`.
+```bash
+chmod 600 .env.source
+npx prisma db push                               # creates the empty tables
+node scripts/copy-to-own-server.mjs files        # downloads all photos, videos and PDFs
+node scripts/copy-to-own-server.mjs db           # copies every row
+node scripts/copy-to-own-server.mjs check        # must end with: ALL GOOD
+```
 
-### Step 7: Nginx and HTTPS
+The script never changes Supabase, and stops if the new database already has data. It also changes the photo links to `/uploads/...` and carries on the order numbers.
 
-Create `/etc/nginx/sites-available/nupal`. For the test copy, use the test address as `server_name`.
+### Step 4: Build and start
+
+```bash
+npm run build
+pm2 start npm --name nupal -- start -- -H 127.0.0.1 -p 3040
+pm2 save
+pm2 startup          # the server admin runs the command it prints
+curl -I http://127.0.0.1:3040        # should say 200
+```
+
+Run one copy only, not PM2 cluster mode.
+
+## 4. Nginx and HTTPS (server admin)
+
+Create `/etc/nginx/sites-available/nupal`. For the test copy, use `new.nupalremedies.com` as `server_name`.
 
 ```nginx
 server {
     listen 80;
     server_name nupalremedies.com www.nupalremedies.com;
 
-    client_max_body_size 20m;
-
-    # Photos, video and PDF, straight from the disk
-    location /uploads/ {
-        alias /var/www/nupal/uploads/;
-        expires 30d;
-        add_header X-Content-Type-Options nosniff;
-    }
+    client_max_body_size 60m;            # admin video uploads go up to 50 MB
 
     location / {
-        proxy_pass http://127.0.0.1:3000;
+        proxy_pass http://127.0.0.1:3040;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_read_timeout 60s;
+        proxy_request_buffering off;
+        proxy_read_timeout 120s;
     }
 }
 ```
 
 ```bash
 sudo ln -s /etc/nginx/sites-available/nupal /etc/nginx/sites-enabled/
-sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t && sudo systemctl reload nginx
 sudo certbot --nginx -d nupalremedies.com -d www.nupalremedies.com
 ```
 
-- Certbot works only after the address points to this server.
 - Keep the `X-Forwarded` lines. The PayU return page depends on them.
-- In Cloudflare, set SSL/TLS mode to **Full (strict)**.
+- The app serves `/uploads/` itself, so Nginx needs no access to the `nupal` home folder.
+- Certbot works only after the address points to this server.
 
 ## 5. Test first, then switch
 
-1. **Test copy:** set everything up on `new.nupalremedies.com`. Leadsndeals and Nupal check the shop, photos and admin panel there.
-2. **Agree a time** for the switch, preferably late at night.
-3. **Pause the current site**, so no order is lost during the copy.
-4. **Load fresh data:** we give you a new `nupal-db.sql` and `nupal-uploads.tar.gz`. Load them into an **empty** database and `uploads/` folder:
+1. **Test copy** on `new.nupalremedies.com`. Leadsndeals and Nupal check the shop, photos and admin panel.
+2. **Agree a time**, preferably late at night, and pause orders on the current site.
+3. **Copy fresh data.** This removes the TEST data only:
 
    ```bash
    pm2 stop nupal
-   sudo -u postgres dropdb nupal          # removes the TEST data only
-   sudo -u postgres createdb --owner=nupal nupal
-   # then repeat steps 2 and 4 of section 4 with the new files
+   sudo -u postgres dropdb nupal && sudo -u postgres createdb --owner=nupal nupal     # server admin
+   npx prisma db push
+   node scripts/copy-to-own-server.mjs files
+   node scripts/copy-to-own-server.mjs db
+   node scripts/copy-to-own-server.mjs check
    ```
 
-5. **Update `.env`:** set `NEXT_PUBLIC_SITE_URL="https://nupalremedies.com"` and add the live PayU, Shiprocket, SMTP and Google values.
-6. **Rebuild:** `npm run build && pm2 restart nupal`. The site address is built into the app, so a restart alone is not enough.
-7. **Change DNS in Cloudflare:** point the A records for `nupalremedies.com` and `www` to the Elastic IP. Note the old values first, so you can switch back.
-8. **Turn on HTTPS** for the main address with Certbot (section 4, step 7).
-9. **Tell us straight away.** We then update the PayU, Shiprocket and Google addresses and test a payment.
+4. **Update `.env`:** `NEXT_PUBLIC_SITE_URL="https://nupalremedies.com"`, and the live PayU, Shiprocket, SMTP and Google values.
+5. **Rebuild:** `npm run build && pm2 restart nupal`. The address is built into the app, so a restart alone is not enough.
+6. **Point the website to the VPS** in Cloudflare: the A records for `nupalremedies.com` and `www` → `178.105.119.153`, and remove the other A and AAAA records for these two names. Save the old values first.
+7. **Turn on HTTPS** for the main address (section 4).
+8. **Tell us straight away.** We then update PayU, Shiprocket and Google, and test a payment.
+9. **Delete `.env.source`** once everything is confirmed.
 
-> **Do not change** the MX, SPF, DKIM or DMARC records, or `google-site-verification`. Nupal's email depends on them.
+> **Do not change** the MX, SPF, DKIM or DMARC records, or `google-site-verification`. Nupal's email depends on them. If the nameserver will also change, do it on a **different day**, with all records copied first.
 
 ## 6. Everyday work
 
-**Update the site** when we tell you a new version is ready:
+**Update the site:**
 
 ```bash
-cd /var/www/nupal
-git pull && npm ci && npm run build && pm2 restart nupal
+cd ~/NUPAL && git pull && npm ci && npm run build && pm2 restart nupal
 ```
 
 If we say the database has changed too, wait for our instructions first.
 
-**Daily backup.** Back up the database **and** the `uploads/` folder, and keep the copies outside this server, for example in a private S3 bucket. Turn on daily EBS snapshots as well. Test a restore once.
+**Daily backup** of the database **and** the `uploads/` folder, kept outside this server. Test a restore once.
 
 ```bash
-sudo -u postgres pg_dump -Fc nupal > nupal-$(date +%F).dump
-tar -czf nupal-uploads-$(date +%F).tar.gz -C /var/www/nupal/uploads .
+pg_dump -Fc -h localhost -U nupal nupal > nupal-$(date +%F).dump
+tar -czf nupal-uploads-$(date +%F).tar.gz -C ~/NUPAL/uploads .
 ```
+
+Git ignores `uploads/`, so updating the code does not touch it. **Never delete it.**
 
 **Never run these on the live server:**
 
 | Command | Why |
 | --- | --- |
 | `npm run db:seed`, `npm run db:setup` | Adds sample data to the live shop |
-| `npm run db:push`, `npm run db:migrate` | Changes the live database tables |
+| `npm run db:push`, `npm run db:migrate` | Changes the live database tables (only for the empty database in step 3) |
 
-**If something is wrong:**
+## 7. If something is wrong
 
 | Problem | Check |
 | --- | --- |
 | 502 error | `pm2 status`, then `pm2 logs nupal` |
-| Site opens but photos are missing | Files are in `/var/www/nupal/uploads`, and Nginx can read them |
+| Build stops or says "Killed" | Not enough memory. Check `free -m` and that swap is on |
+| Photos are missing | `node scripts/copy-to-own-server.mjs check`, before `.env.source` is deleted |
 | Database error | `systemctl status postgresql`, and `DATABASE_URL` in `.env` |
+| Video upload fails | `client_max_body_size` in Nginx |
 | Emails not sent | Outgoing port 465, and lines starting `[mail]` in `pm2 logs nupal` |
 | Links show the wrong address | `NEXT_PUBLIC_SITE_URL`, then build again |
 
-## 7. For developers
+## 8. For developers
 
 ```bash
 npm install
@@ -268,7 +210,7 @@ npm run db:setup          # creates the tables and sample data
 npm run dev               # http://localhost:3000, admin at /admin
 ```
 
-Main folders: `src/app/(store)` (website), `src/app/admin` (admin panel), `src/app/api` (PayU, Shiprocket and Google routes), `src/lib` (shared code), `prisma/schema.prisma` (database).
+Main folders: `src/app/(store)` (website), `src/app/admin` (admin panel), `src/app/api` (PayU, Shiprocket and Google routes), `src/lib` (shared code; `old-links.ts` forwards the old WordPress addresses), `prisma/schema.prisma` (database).
 
 A push to `main` publishes to the current Vercel site automatically.
 

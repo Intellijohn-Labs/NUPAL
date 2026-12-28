@@ -12,7 +12,7 @@ import { calendarEnabled, cancelMeetEvent, createMeetEvent, moveMeetEvent, setGu
  * removes it. Nothing here throws: if Google fails, the booking stands and the team adds a link by hand.
  */
 
-const SITE = () => (process.env.NEXT_PUBLIC_SITE_URL || "https://nupal-amber.vercel.app").replace(/\/$/, "");
+const SITE = () => (process.env.NEXT_PUBLIC_SITE_URL || "https://nupalremedies.com").replace(/\/$/, "");
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const C = { forest: "#174D36", sage: "#567459", gold: "#A9852F", ink: "#1D2A22", muted: "#5C6B61", line: "#E3E8E0", cream: "#F6F4EC" };
 
