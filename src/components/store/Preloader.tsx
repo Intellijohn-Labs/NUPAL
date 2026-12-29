@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 const MIN_SHOW = 450; // ms: long enough to look smooth, short enough not to slow anyone down
-const MAX_SHOW = 12000; // never stay up if a page somehow doesn't arrive
+const RETRY_AFTER = 4000; // the page's answer got lost on a weak connection: open it the normal browser way
+const MAX_SHOW = 15000; // never stay up if a page somehow doesn't arrive
 
 /**
  * Full-page preloader for the store: the Nupal logo breathing over a soft ivory screen, with a sliding
@@ -18,18 +19,21 @@ export function Preloader() {
   const since = useRef(0);
   const loading = useRef(true);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const current = useRef(""); // the page now on screen
 
   const clear = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
   };
 
-  const show = () => {
-    if (loading.current) return;
-    clear();
+  const show = (target: string) => {
+    window.removeEventListener("load", hide); // clicked before the first page finished loading
+    clear(); // a newer click replaces the one we were waiting for
     loading.current = true;
     since.current = Date.now();
     setShown(true);
+    // Clicking again would only wait for the same lost request, so load the page afresh instead.
+    timers.current.push(setTimeout(() => (target === location.href ? location.reload() : location.assign(target)), RETRY_AFTER));
     timers.current.push(setTimeout(hide, MAX_SHOW));
   };
 
@@ -58,6 +62,7 @@ export function Preloader() {
 
   // a new page is on screen
   useEffect(() => {
+    current.current = location.pathname + location.search;
     hide();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, search]);
@@ -66,19 +71,28 @@ export function Preloader() {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = (e.target as Element | null)?.closest?.("a");
+      const el = (e.target as Element | null)?.closest?.("a, button");
+      if (el?.tagName !== "A") return; // also a button inside a link, like the photo dots on a product card
+      const a = el as HTMLAnchorElement;
       if (!a || !a.href || a.target === "_blank" || a.hasAttribute("download")) return;
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || url.pathname.startsWith("/api/")) return; // WhatsApp, PayU, sign-in…
+      if (/\.\w{2,5}$/.test(url.pathname)) return; // a file, like a PDF
       if (url.pathname === location.pathname && url.search === location.search) return; // same page / #section
-      show();
+      show(url.href);
     };
-    const onPop = () => show();
+    const onPop = () => {
+      if (location.pathname + location.search !== current.current) show(location.href);
+    };
+    // the browser brought this page back just as it was left, loader included
+    const onRestore = (e: PageTransitionEvent) => e.persisted && hide();
     document.addEventListener("click", onClick, true);
+    window.addEventListener("pageshow", onRestore);
     window.addEventListener("popstate", onPop);
     return () => {
       document.removeEventListener("click", onClick, true);
       window.removeEventListener("popstate", onPop);
+      window.removeEventListener("pageshow", onRestore);
       clear();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
