@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { CUSTOMER_COOKIE, customerCookieOptions, safeNext, signCustomer } from "@/lib/customer";
+import { siteOrigin } from "@/lib/origin";
 
 /**
  * Google sends the shopper back here. We check the state, swap the code for the shopper's Google profile,
@@ -10,6 +11,7 @@ import { CUSTOMER_COOKIE, customerCookieOptions, safeNext, signCustomer } from "
  */
 export async function GET(req: Request) {
   const url = new URL(req.url);
+  const origin = siteOrigin(req);
   const jar = await cookies();
   const saved = (() => {
     try {
@@ -19,7 +21,7 @@ export async function GET(req: Request) {
     }
   })();
   const fail = (why: string) => {
-    const r = NextResponse.redirect(`${url.origin}/account?signin=${why}`);
+    const r = NextResponse.redirect(`${origin}/account?signin=${why}`);
     r.cookies.delete("g_oauth");
     return r;
   };
@@ -33,7 +35,7 @@ export async function GET(req: Request) {
       code,
       client_id: process.env.GOOGLE_CLIENT_ID!,
       client_secret: process.env.GOOGLE_CLIENT_SECRET!,
-      redirect_uri: `${url.origin}/api/auth/google/callback`,
+      redirect_uri: `${origin}/api/auth/google/callback`,
       grant_type: "authorization_code",
     }),
   });
@@ -53,7 +55,7 @@ export async function GET(req: Request) {
   // Earlier guest orders with the same email now show under "My orders".
   await db.order.updateMany({ where: { customerId: null, email: { equals: email, mode: "insensitive" } }, data: { customerId: customer.id } });
 
-  const res = NextResponse.redirect(`${url.origin}${safeNext(saved.next)}`);
+  const res = NextResponse.redirect(`${origin}${safeNext(saved.next)}`);
   res.cookies.set(CUSTOMER_COOKIE, await signCustomer(customer.id), customerCookieOptions);
   res.cookies.delete("g_oauth");
   return res;

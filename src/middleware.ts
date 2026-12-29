@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/session";
+import { siteOrigin } from "@/lib/origin";
 
 // Keeps everyone without a valid session out of /admin (except the login page).
 export async function middleware(req: NextRequest) {
@@ -7,8 +8,7 @@ export async function middleware(req: NextRequest) {
   if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login")) {
     const session = await verifySession(req.cookies.get(SESSION_COOKIE)?.value);
     if (!session) {
-      const url = req.nextUrl.clone();
-      url.pathname = "/admin/login";
+      const url = new URL("/admin/login", siteOrigin(req));
       url.searchParams.set("next", pathname);
       return NextResponse.redirect(url);
     }

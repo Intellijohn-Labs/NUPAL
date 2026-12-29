@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { settlePayu } from "@/lib/payu-orders";
 import { isBookingTxn, settleBookingPayu } from "@/lib/payu-bookings";
 import { isServiceTxn, settleServicePayu } from "@/lib/payu-services";
+import { siteOrigin } from "@/lib/origin";
 
 /** PayU sends the customer back here (success and failure) with the payment result as a form post. */
 export async function POST(req: Request) {
   const form = await req.formData();
   const fields = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
-  const base = new URL(req.url).origin;
+  const base = siteOrigin(req);
   if (isServiceTxn(fields.txnid)) {
     // Pay for services
     const s = await settleServicePayu(fields);

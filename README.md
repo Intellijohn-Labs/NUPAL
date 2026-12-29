@@ -95,15 +95,22 @@ The script never changes Supabase, and stops if the new database already has dat
 
 ### Step 4: Build and start
 
+The build needs about 1.1 GB of memory for 2–3 minutes. Other live sites share this server, so run it with a limit:
+
 ```bash
-npm run build
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+systemd-run --user --wait --pipe --collect -p MemoryMax=1200M -p MemorySwapMax=400M -p CPUQuota=120% -p Nice=15 \
+  -p WorkingDirectory=$HOME/NUPAL -E PATH=$PATH -E NODE_OPTIONS=--max-old-space-size=1000 npm run build
+```
+
+```bash
 pm2 start npm --name nupal -- start -- -H 127.0.0.1 -p 3040
 pm2 save
 pm2 startup          # the server admin runs the command it prints
 curl -I http://127.0.0.1:3040        # should say 200
 ```
 
-Run one copy only, not PM2 cluster mode.
+Run one copy only, not PM2 cluster mode. Use the same limited build command wherever this guide says `npm run build`.
 
 ## 4. Nginx and HTTPS (server admin)
 
@@ -135,7 +142,7 @@ sudo nginx -t && sudo systemctl reload nginx
 sudo certbot --nginx -d nupalremedies.com -d www.nupalremedies.com
 ```
 
-- Keep the `X-Forwarded` lines. The PayU return page depends on them.
+- Keep the `Host` and `X-Forwarded` lines. Admin login, Google sign-in and the PayU return page use them to know the website address.
 - The app serves `/uploads/` itself, so Nginx needs no access to the `nupal` home folder.
 - Certbot works only after the address points to this server.
 
